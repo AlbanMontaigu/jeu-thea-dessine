@@ -37,6 +37,10 @@ const SHAPES = {
     regions: ['M50 10 C72 10 80 30 77 44 C74 60 60 70 50 70 C40 70 26 60 23 44 C20 30 28 10 50 10 Z'], details: ['ficelle', 'reflet-ballon'] },
   cadeau: { level: 1, icon: '🎁', strokes: ['M20 36 H80 V88 H20 Z'], regions: ['M20 36 H80 V88 H20 Z'], details: ['noeud'] },
   sapin: { level: 1, icon: '🎄', strokes: ['M50 10 L86 74 H14 Z'], regions: ['M50 10 L86 74 H14 Z'], details: ['tronc'] },
+  nuage: { level: 1, icon: '☁️', strokes: ['M22 66 C8 66 8 46 22 46 C22 30 42 24 50 36 C56 22 78 24 78 42 C92 42 94 66 78 66 Z'], regions: ['M22 66 C8 66 8 46 22 46 C22 30 42 24 50 36 C56 22 78 24 78 42 C92 42 94 66 78 66 Z'], details: ['visage-nuage', 'pluie'] },
+  lune: { level: 1, icon: '🌙', strokes: ['M60 16 A35.4 35.4 0 1 0 60 84 A40 40 0 0 1 60 16 Z'], regions: ['M60 16 A35.4 35.4 0 1 0 60 84 A40 40 0 0 1 60 16 Z'], details: ['visage-lune', 'etoiles'] },
+  oeuf: { level: 1, icon: '🥚', strokes: ['M50 12 C70 12 80 44 80 60 C80 78 66 90 50 90 C34 90 20 78 20 60 C20 44 30 12 50 12 Z'], regions: ['M50 12 C70 12 80 44 80 60 C80 78 66 90 50 90 C34 90 20 78 20 60 C20 44 30 12 50 12 Z'], details: ['pois-oeuf'] },
+  goutte: { level: 1, icon: '💧', strokes: ['M50 10 C58 26 76 44 76 62 C76 78 64 88 50 88 C36 88 24 78 24 62 C24 44 42 26 50 10 Z'], regions: ['M50 10 C58 26 76 44 76 62 C76 78 64 88 50 88 C36 88 24 78 24 62 C24 44 42 26 50 10 Z'], details: ['visage-goutte'] },
 
   /* ---------- Niveau 2 : deux traits, ou des coins ---------- */
   maison: { level: 2, icon: '🏠',
@@ -56,6 +60,18 @@ const SHAPES = {
     strokes: ['M24 42 L22 14 L40 28 Q50 25 60 28 L78 14 L76 42 Q88 62 72 78 Q50 92 28 78 Q12 62 24 42 Z'],
     regions: ['M24 42 L22 14 L40 28 Q50 25 60 28 L78 14 L76 42 Q88 62 72 78 Q50 92 28 78 Q12 62 24 42 Z'], details: ['visage-chat'] },
   etoile: { level: 2, icon: '⭐', strokes: [starD(50, 53, 40, 18)], regions: [starD(50, 53, 40, 18)], details: ['visage-etoile'] },
+  champignon: { level: 2, icon: '🍄',
+    strokes: ['M14 52 C14 22 86 22 86 52 Z', 'M36 52 L34 84 Q50 90 66 84 L64 52'],
+    regions: ['M36 52 L34 84 Q50 90 66 84 L64 52 Z', 'M14 52 C14 22 86 22 86 52 Z'], details: ['pois-champignon'] },
+  parapluie: { level: 2, icon: '☂️',
+    strokes: ['M12 50 C14 24 34 12 50 12 C66 12 86 24 88 50 Q81 43 75 50 Q69 43 63 50 Q56 43 50 50 Q44 43 37 50 Q31 43 25 50 Q19 43 12 50 Z'],
+    regions: ['M12 50 C14 24 34 12 50 12 C66 12 86 24 88 50 Q81 43 75 50 Q69 43 63 50 Q56 43 50 50 Q44 43 37 50 Q31 43 25 50 Q19 43 12 50 Z'], details: ['manche', 'gouttes'] },
+  escargot: { level: 2, icon: '🐌',
+    strokes: [circleD(58, 52, 22), 'M10 84 C10 72 16 64 24 64 C30 64 32 74 36 76 H82 Q88 76 88 81 Q88 86 82 86 H14 Q10 86 10 84 Z'],
+    regions: ['M10 84 C10 72 16 64 24 64 C30 64 32 74 36 76 H82 Q88 76 88 81 Q88 86 82 86 H14 Q10 86 10 84 Z', circleD(58, 52, 22)], details: ['spirale', 'tete-escargot'] },
+  tasse: { level: 2, icon: '☕',
+    strokes: ['M20 34 H72 V62 Q72 81 46 81 Q20 81 20 62 Z', 'M10 87 Q46 79 82 87 Q46 96 10 87 Z'],
+    regions: ['M10 87 Q46 79 82 87 Q46 96 10 87 Z', 'M20 34 H72 V62 Q72 81 46 81 Q20 81 20 62 Z'], details: ['anse', 'vapeur'] },
 
   /* ---------- Niveau 3 : trois traits ou plus ---------- */
   fleur: { level: 3, icon: '🌼',
@@ -74,6 +90,16 @@ const SHAPES = {
   bateau: { level: 3, icon: '⛵',
     strokes: ['M12 62 H88 L76 80 H24 Z', 'M53 56 V14 L82 56 Z', 'M47 56 V22 L20 56 Z'],
     regions: ['M12 62 H88 L76 80 H24 Z', 'M53 56 V14 L82 56 Z', 'M47 56 V22 L20 56 Z'], details: ['mat', 'vagues'] },
+  fusee: { level: 3, icon: '🚀',
+    strokes: ['M50 8 C66 22 66 52 64 72 H36 C34 52 34 22 50 8 Z', 'M36 54 L20 78 L36 72', 'M64 54 L80 78 L64 72', circleD(50, 36, 8)],
+    regions: ['M36 54 L20 78 L36 72 Z', 'M64 54 L80 78 L64 72 Z', 'M50 8 C66 22 66 52 64 72 H36 C34 52 34 22 50 8 Z', circleD(50, 36, 8)], details: ['flamme'] },
+  arcenciel: { level: 3, icon: '🌈',
+    strokes: ['M10 74 A40 40 0 0 1 90 74 H66 A16 16 0 0 0 34 74 Z', 'M18 74 A32 32 0 0 1 82 74', 'M26 74 A24 24 0 0 1 74 74'],
+    regions: ['M10 74 A40 40 0 0 1 90 74 H82 A32 32 0 0 0 18 74 Z', 'M18 74 A32 32 0 0 1 82 74 H74 A24 24 0 0 0 26 74 Z', 'M26 74 A24 24 0 0 1 74 74 H66 A16 16 0 0 0 34 74 Z'],
+    details: ['nuages-arc'] },
+  tortue: { level: 3, icon: '🐢',
+    strokes: ['M16 64 C16 32 80 32 80 64 Z', circleD(90, 54, 8), 'M26 64 V76 H38 V64', 'M58 64 V76 H70 V64'],
+    regions: ['M26 64 V76 H38 V64 Z', 'M58 64 V76 H70 V64 Z', 'M16 64 C16 32 80 32 80 64 Z', circleD(90, 54, 8)], details: ['carapace', 'visage-tortue'] },
 };
 
 /* Les crayons de la boîte (dans l'ordre). */

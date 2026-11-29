@@ -35,6 +35,24 @@ const DETAILS = {
   antennes: () => ln('M48 29 Q44 18 38 14 M52 29 Q56 18 62 14', 2) + dot(38, 14, 2) + dot(62, 14, 2),
   mat: () => ln('M50 62 V10', 2.6),
   vagues: () => ln('M6 88 Q12 84 18 88 T30 88 T42 88 T54 88 T66 88 T78 88 T90 88', 2.2, '#60a5fa'),
+  'visage-nuage': () => dot(42, 52, 2.4) + dot(58, 52, 2.4) + ln('M43 58 Q50 63 57 58', 2),
+  pluie: () => [[30, 76], [50, 80], [70, 76]].map(([x, y]) => `<path d="M${x} ${y} q-3 5 0 7 q3 -2 0 -7 Z" fill="#60a5fa" stroke="${INK}" stroke-width="1.2"/>`).join(''),
+  'visage-lune': () => ln('M24 44 Q28 48 32 44', 2) + ln('M26 58 Q31 62 36 57', 2),
+  etoiles: () => [[78, 26, 1], [86, 52, .8], [74, 76, .9]].map(([x, y, k]) =>
+    `<path d="M${x} ${y - 6 * k} L${x + 1.8 * k} ${y - 1.8 * k} L${x + 6 * k} ${y} L${x + 1.8 * k} ${y + 1.8 * k} L${x} ${y + 6 * k} L${x - 1.8 * k} ${y + 1.8 * k} L${x - 6 * k} ${y} L${x - 1.8 * k} ${y - 1.8 * k} Z" fill="#facc15" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`).join(''),
+  'pois-oeuf': () => [[40, 32], [58, 40], [34, 56], [52, 60], [68, 64], [42, 76], [60, 80]].map(([x, y]) => dot(x, y, 3, '#ffffffaa', INK)).join(''),
+  'visage-goutte': () => dot(43, 62, 2.4) + dot(57, 62, 2.4) + ln('M44 70 Q50 75 56 70', 2) + ln('M34 50 Q36 42 41 37', 2.6, '#ffffffcc'),
+  'pois-champignon': () => dot(32, 42, 4.5, '#fff', INK) + dot(52, 33, 5.5, '#fff', INK) + dot(70, 43, 4, '#fff', INK),
+  manche: () => ln('M50 50 V84 Q50 91 43 90 Q38 89 39 84', 3),
+  gouttes: () => [[18, 66], [84, 64], [70, 84]].map(([x, y]) => `<path d="M${x} ${y} q-3 5 0 7 q3 -2 0 -7 Z" fill="#93c5fd" stroke="${INK}" stroke-width="1.2"/>`).join(''),
+  spirale: () => ln('M58 52 A4 4 0 1 1 62 56 A9 9 0 1 1 49.5 47 A14 14 0 1 1 72 59', 2.2),
+  'tete-escargot': () => dot(19, 70, 2) + ln('M18 65 Q14 56 12 50 M26 64 Q28 56 31 50', 1.8) + dot(12, 50, 2) + dot(31, 50, 2) + ln('M15 77 Q19 80 23 77', 1.8),
+  anse: () => ln('M72 42 C88 40 90 64 71 66', 3.2),
+  vapeur: () => ln('M36 28 Q32 22 36 16 Q40 10 36 4 M52 28 Q48 22 52 16 Q56 10 52 4', 2, '#94a3b8'),
+  flamme: () => `<path d="M40 73 Q42 86 50 96 Q58 86 60 73 Z" fill="#fb923c" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M45 73 Q47 82 50 88 Q53 82 55 73 Z" fill="#facc15"/>`,
+  'nuages-arc': () => [[14, 76], [86, 76]].map(([x, y]) => `<path d="M${x - 11} ${y + 5} Q${x - 12} ${y - 3} ${x - 5} ${y - 3} Q${x - 3} ${y - 10} ${x + 3} ${y - 6} Q${x + 11} ${y - 7} ${x + 11} ${y + 1} Q${x + 13} ${y + 6} ${x + 7} ${y + 6} H${x - 8} Q${x - 11} ${y + 6} ${x - 11} ${y + 5} Z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`).join(''),
+  carapace: () => ln('M30 64 Q32 52 48 48 Q64 52 66 64 M48 48 V42 M34 55 L26 53 M62 55 L70 53', 1.8),
+  'visage-tortue': () => dot(92, 52, 1.8) + ln('M88 57 Q91 59 94 57', 1.6) + `<path d="M16 60 L8 64 L16 64 Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,
 };
 const detailsSVG = shape => shape.details.map(k => DETAILS[k]()).join('');
 

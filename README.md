@@ -14,9 +14,9 @@ Pas d'échec : un doigt loin du trait ne fait rien ; frotter sans crayon fait gi
 
 | Niveau | Dessins | Tolérance du trait | Crayon | À frotter |
 |---|---|---|---|---|
-| ● | soleil, cœur, ballon, cadeau, sapin (un trait, une zone) | large | gros | 55 % |
-| ●● | maison, glace, poisson, pomme, chat, étoile (deux traits ou des coins) | moyenne | moyen | 60 % |
-| ●●● | fleur, voiture, papillon, bateau (trois traits, trois zones) | plus fine | fin | 65 % |
+| ● | soleil, cœur, ballon, cadeau, sapin, nuage, lune, œuf, goutte (un trait, une zone) | large | gros | 55 % |
+| ●● | maison, glace, poisson, pomme, chat, étoile, champignon, parapluie, escargot, tasse (deux traits ou des coins) | moyenne | moyen | 60 % |
+| ●●● | fleur, voiture, papillon, bateau, fusée, arc-en-ciel, tortue (trois traits ou plus) | plus fine | fin | 65 % |
 
 **Mode facile 🐣** (pour les parents, 2 tapes, gardé) : tolérance plus large, une tape sur la feuille fait repasser le trait tout seul, une tape sur une zone la remplit.
 
