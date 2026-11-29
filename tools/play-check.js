@@ -1,5 +1,6 @@
 // Joue comme un enfant (souris = doigt), pour chaque dessin :
-//  - repasser : un doigt loin du pointillé ne fait rien avancer ; suivre chaque trait du début à la fin → trait fini, puis coloriage ;
+//  - repasser : un doigt loin du pointillé ne fait rien avancer ; le 1er trait se repasse en tenant le crayon par le corps
+//    (décalé du trait), les suivants le doigt sur le pointillé → trait fini, puis coloriage ;
 //  - colorier : sans crayon choisi, rien ne se colorie (la boîte gigote) ; un coup de crayon commencé dans une zone et
 //    poussé dehors ne colorie QUE cette zone (pas de débordement, coups découpés) ; frotter chaque zone → elle se remplit
 //    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, le dessin va sur le frigo, un autre arrive ;
@@ -72,7 +73,11 @@ const server = http.createServer((req, res) => {
         const nStrokes = await page.evaluate(() => SHAPES[game.shape].strokes.length);
         for (let t = 0; t < nStrokes; t++) {
           const before = (await S()).stroke;
-          await stroke(await tracePts());
+          if (t === 0) { // tenu par le corps du crayon (14 unités au-dessus de la pointe) : le doigt suit le trait décalé
+            const held = await page.evaluate(() => { const o = { x: PENCIL_DIR.x * 14, y: PENCIL_DIR.y * 14 };
+              return PTS.filter((_, i) => i % 4 === 0).concat([PTS[PTS.length - 1]]).map(p => toScreen(p.x + o.x, p.y + o.y)); });
+            await stroke(held);
+          } else await stroke(await tracePts());
           if (!await waitFor(b => game.stroke > b || game.phase !== 'trace', before, 3000)) { s = await S(); fail(`${id} : trait ${t} non fini en le suivant (atteint ${s.done})`); break; }
         }
         if (!await waitFor(() => game.phase === 'colorie', null, 3000)) { fail(`${id} : pas de coloriage après les traits`); continue; }

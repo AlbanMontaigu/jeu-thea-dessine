@@ -346,23 +346,34 @@ frigoEl.onclick = () => frigoEl.classList.add('hidden');
 
 /* ====== Le doigt sur la feuille (Draggable : un témoin invisible, déclenché par toute la feuille) ====== */
 const fingerOf = d => toSvg(d.pointerX - scrollX, d.pointerY - scrollY);
+/* Le crayon à papier se prend par n'importe quel bout (pointe, corps, gomme) : on retient l'écart doigt → pointe
+   et c'est la POINTE qui suit le pointillé, comme un vrai crayon tenu plus haut. Doigt posé ailleurs : écart nul. */
+const PENCIL_DIR = { x: Math.cos(-50 * Math.PI / 180), y: Math.sin(-50 * Math.PI / 180) }; // même angle que PENCIL (art.js)
+function grabOffset(p) {
+  const tip = PTS[game.done]; if (!tip) return { x: 0, y: 0 };
+  const dx = p.x - tip.x, dy = p.y - tip.y, along = dx * PENCIL_DIR.x + dy * PENCIL_DIR.y, across = Math.abs(dx * PENCIL_DIR.y - dy * PENCIL_DIR.x);
+  return along > -4 && along < 33 && across < 7 ? { x: -dx, y: -dy } : { x: 0, y: 0 };
+}
+let grab = { x: 0, y: 0 };
+const tipOf = p => ({ x: p.x + grab.x, y: p.y + grab.y });
 Draggable.create('#proxy', {
   trigger: feuilleEl, type: 'x,y', minimumMovement: 1, allowContextMenu: false,
   onPress() {
     if (!svgEl()) return;
     const p = fingerOf(this);
-    if (game.phase === 'trace') follow(p); else if (game.phase === 'colorie' && !Mode.easy) rubStart(p);
+    grab = game.phase === 'trace' ? grabOffset(p) : { x: 0, y: 0 };
+    if (game.phase === 'trace') follow(tipOf(p)); else if (game.phase === 'colorie' && !Mode.easy) rubStart(p);
   },
   onDrag() {
     const p = fingerOf(this);
-    if (game.phase === 'trace') follow(p); else if (game.phase === 'colorie') { if (game.active < 0 && Mode.easy) rubStart(p); rubMove(p); }
+    if (game.phase === 'trace') follow(tipOf(p)); else if (game.phase === 'colorie') { if (game.active < 0 && Mode.easy) rubStart(p); rubMove(p); }
   },
   onClick() {
     const p = fingerOf(this);
     if (game.phase === 'trace') { if (Mode.easy) autoTrace(); else if (game.done === 0) bump($('.crayon-papier', svgEl())); }
     else if (game.phase === 'colorie' && Mode.easy) tapFill(p);
   },
-  onRelease() { game.active = -1; gsap.set(this.target, { x: 0, y: 0 }); },
+  onRelease() { game.active = -1; grab = { x: 0, y: 0 }; gsap.set(this.target, { x: 0, y: 0 }); },
 });
 
 /* ====== Aide si rien ne se passe ====== */

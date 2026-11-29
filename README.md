@@ -4,7 +4,7 @@ Jeu pour Théa (3 ans, tablette) : https://dessine.montaigu.org (derrière Cloud
 
 ## Le jeu
 
-1. **Repasser** — un dessin apparaît en pointillés. Le crayon à papier attend sur le rond vert ; une petite piste jaune court devant lui pour montrer le sens. Théa pose le doigt et suit le pointillé : le crayon reste collé au trait et n'avance que si le doigt le suit. Trait fini → étincelles, et le trait suivant s'il y en a. Dessin fini → il saute et prend vie (yeux, sourire, fenêtres, ficelle…).
+1. **Repasser** — un dessin apparaît en pointillés. Le crayon à papier attend sur le rond vert ; une petite piste jaune court devant lui pour montrer le sens. Théa pose le doigt sur le pointillé, ou attrape le crayon par n'importe quel bout (pointe, corps, gomme), et suit le trait : le crayon reste collé au pointillé et n'avance que si sa pointe le suit. Trait fini → étincelles, et le trait suivant s'il y en a. Dessin fini → il saute et prend vie (yeux, sourire, fenêtres, ficelle…).
 2. **Colorier** — la boîte de crayons s'ouvre (8 couleurs). Une tape sur un crayon le choisit. Elle frotte une zone : le coloriage reste dans la zone où le doigt s'est posé, même si le doigt sort (**on ne peut pas déborder**). Assez frotté → la zone se remplit proprement de la couleur. Une zone déjà coloriée peut changer de couleur.
 3. **Fête** — tout est colorié : confettis, le dessin s'envole vers le **frigo** (bouton en haut à droite, avec le dernier dessin). Une tape sur le frigo montre tous les dessins aimantés ; une tape n'importe où le referme. Un nouveau dessin arrive.
 
