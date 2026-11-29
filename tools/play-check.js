@@ -100,7 +100,8 @@ const server = http.createServer((req, res) => {
           await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2); await page.mouse.move(b.x, b.y);
           await page.waitForTimeout(80);
           const h = await page.evaluate(([x, y]) => { const g = document.querySelector('.crayon-main'), tip = toScreen(gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y'));
-            return { op: +gsap.getProperty(g, 'opacity'), d: Math.hypot(tip.x - x, tip.y - y), vide: !!document.querySelector('.crayon.on.en-main') }; }, [b.x, b.y]);
+            return { op: +gsap.getProperty(g, 'opacity'), d: Math.hypot(tip.x - x, tip.y - y), vide: !!document.querySelector('.crayon.on.en-main'), angle: g.querySelector('.tenue').getAttribute('transform') }; }, [b.x, b.y]);
+          if (h.angle !== 'rotate(-140)') fail(`${id} : le crayon de couleur change d'inclinaison en coloriant (${h.angle})`);
           if (h.op < .9 || h.d > 3) fail(`${id} : le crayon ne suit pas le doigt en coloriant (opacité ${h.op}, écart ${h.d.toFixed(0)} px)`);
           if (!h.vide) fail(`${id} : le crayon pris reste aussi dans la boîte`);
           await page.mouse.up(); await page.waitForTimeout(150);

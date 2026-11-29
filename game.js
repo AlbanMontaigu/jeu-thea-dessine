@@ -306,12 +306,11 @@ function tapFill(p) {
   const i = regionAt(p); if (i < 0) return;
   if (!game.color) return noColor();
   if (game.regions[i].colorNow === game.color) return bump(game.regions[i].g);
-  scribble(p); fillRegion(i);
+  touchDown(p); fillRegion(i);
 }
 
-/* ====== Le crayon de couleur dans la main : il quitte la boîte, sa pointe suit le doigt et gigote en frottant ====== */
+/* ====== Le crayon de couleur dans la main : il quitte la boîte, sa pointe suit le doigt, toujours incliné pareil (il ne se secoue pas, Alban 29/11) ====== */
 const handEl = () => $('.crayon-main', svgEl());
-let wiggle = 0;
 function handIn(p) {
   const g = handEl(); if (!g || !game.color) return;
   // CRAYON : pointe en (20,4) de son repère 40×100, corps vers le bas ; ici pointe en (0,0), corps vers le haut à droite
@@ -321,17 +320,15 @@ function handIn(p) {
 }
 function handMove(p) {
   const g = handEl(); if (!g || !g.firstChild) return;
-  wiggle = (wiggle + 1) % 4;
-  gsap.set(g, { x: p.x, y: p.y }); $('.tenue', g).setAttribute('transform', `rotate(${-140 + [0, 6, 0, -6][wiggle]})`);
+  gsap.set(g, { x: p.x, y: p.y });
 }
 function handOut() {
   const g = handEl(); if (g) gsap.to(g, { opacity: 0, duration: .2 });
   $$('.crayon.en-main', boiteEl).forEach(b => b.classList.remove('en-main'));
 }
-// mode facile : une tape = un petit gribouillis du crayon sur place
-function scribble(p) {
-  handIn(p); const g = handEl(); if (!g) return;
-  Scope.run(() => gsap.to(g, { keyframes: { x: [p.x - 4, p.x + 4, p.x - 3, p.x + 3, p.x] }, duration: .4, onComplete: handOut }));
+// mode facile : une tape = le crayon se pose sur la zone le temps qu'elle se remplisse, puis retourne dans la boîte
+function touchDown(p) {
+  handIn(p); if (handEl()) later(.45, handOut);
 }
 
 /* ====== Fête, puis le dessin va sur le frigo ====== */
@@ -399,7 +396,7 @@ Draggable.create('#proxy', {
     if (game.phase === 'trace') { if (Mode.easy) autoTrace(); else if (game.done === 0) bump($('.crayon-papier', svgEl())); }
     else if (game.phase === 'colorie' && Mode.easy) tapFill(p);
   },
-  // au lâcher, le crayon retourne dans la boîte ; une tape en mode facile le refait gribouiller (onClick vient après)
+  // au lâcher, le crayon retourne dans la boîte ; une tape en mode facile le repose sur la zone (onClick vient après)
   onRelease() { game.active = -1; grab = { x: 0, y: 0 }; if (game.phase === 'colorie') handOut(); gsap.set(this.target, { x: 0, y: 0 }); },
 });
 
