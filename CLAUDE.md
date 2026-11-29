@@ -1,0 +1,83 @@
+# Trace et colorie
+
+https://dessine.montaigu.org — un dessin en pointillés (soleil, cœur, maison, poisson, fleur…) : Théa repasse le trait au doigt, le crayon à papier part du rond vert et reste collé au pointillé (il n'avance que si le doigt le suit). Trait fini → le dessin prend vie (yeux, fenêtres…). Puis elle choisit un crayon de couleur dans la boîte et frotte chaque zone : **impossible de déborder** (le coup de crayon reste dans la zone où le doigt s'est posé), assez frotté → la zone se remplit proprement. Tout colorié → fête, le dessin va sur le frigo. Règles, contenu, état : `README.md`.
+
+## Fichiers (où chercher)
+
+- `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête et frigo (`finish`, `drawFrigoBtn`, `openFrigo`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide (`armHelp`, `ghost`, `pulseEmpty`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `fly`, `bump`, `sparkle`, `party`.
+- `content.js` : **contenu** — `SHAPES` (15 dessins, contrat ci-dessous), générateurs `circleD` / `starD` / `petalsD`, `CRAYONS` (8), `LEVELS` (tolérance, rayon du crayon, part à frotter), `SETTINGS`.
+- `art.js` : **dessins** SVG — `DETAILS` (yeux, ficelle, fenêtres… ajoutés quand le trait est fini), `drawingSVG(id, couleurs)` (frigo, icône), `PENCIL`, `CRAYON(c)`, `FRIGO`, `STAR`.
+- `style.css` : bande du haut (kit, niveaux, 🐣, frigo), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`), frigo.
+- `sounds/` : bruitages copiés du véto (pop, ding, non, scratch = crayon, clic, tampon = aimant). Aucune voix.
+- `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), howler (2.2.4), confetti (1.9.4). Jamais ouvert.
+- `sw.js` : hors ligne. `VERSION` écrite par `python3 ../jeux-thea/tools/build.py .` ; un nouveau fichier va dans `FILES`.
+- `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
+
+## Contrat d'un dessin (`content.js` SHAPES)
+
+- Repère `viewBox 0 0 100 100`. `strokes` : chemins à repasser, **dans l'ordre**, chacun part de son `M` (rond vert). `regions` : zones fermées à colorier, de la plus basse à la plus haute (un point de la feuille appartient à la zone du dessus).
+- Les bords des zones doivent être couverts par les `strokes` (ils deviennent le contour) et **aucun contour ne traverse l'intérieur d'une autre zone** (sinon un trait noir barre la couleur).
+- `details` : clés de `DETAILS`, jamais coloriables. `level` : 1 = un trait une zone, 2 = deux traits ou des coins, 3 = trois traits ou plus.
+- Ajouter un dessin = une entrée `SHAPES` (+ ses `DETAILS`), le moteur ne bouge pas. Vérifier avec `node tools/shot.js --only <id>` (planche + captures) puis `play-check --only <id>`.
+
+## Règles du moteur
+
+- Tout ce qu'un dessin lance vit dans sa portée (`Scope`) et s'arrête au dessin suivant. Attente : `later(s, fn)`, jamais `setTimeout`.
+- **`revert()` rejoue les `onUpdate`** des tweens terminés : tout `onUpdate` qui lit l'état du dessin (`PTS`, trait en cours) doit se garder (`autoTrace`, `ghost`) — sinon erreur au changement de dessin.
+- Repasser : `follow` cherche le point le plus proche entre `done` et `done + lookAhead` (28 unités) ; il avance s'il est à moins de `tol` (11 / 9 / 7,5 selon le niveau, × 1,6 en mode facile). Jamais en arrière, jamais de raccourci à travers un rond.
+- Colorier : la zone est choisie **au posé du doigt** (`rubStart`) et ne change plus pendant le geste ; les coups vont dans son `<g clip-path>`. Couverture mesurée sur une grille de 2 unités (`cover`) ; à `LEVELS[n].cover` la zone se remplit (`fillRegion`) et repart de zéro (on peut la recolorier).
+- Liens directs : `#d=coeur` (premier dessin forcé, puis au hasard ; le niveau suit le dessin), `#n=2` (niveau forcé sans être gardé).
+
+## Tester (obligatoire avant mise en ligne)
+
+- `node tools/play-check.js --only coeur,fleur --size 1280x800 2>&1 | tail -20` pendant le dev ; `--layout` = mise en page seule (6 tailles). Sans filtre = suite complète (gros changement seulement, ~10 min). Il vérifie : doigt loin du trait sans effet, chaque trait suivi jusqu'au bout, pas de coloriage sans crayon (la boîte gigote), **pas de débordement** (coup commencé dans une zone et poussé dans une autre), chaque zone remplie de la couleur choisie, recoloriage, fête + frigo + dessin suivant, mode facile (tape = trace / remplit), pastilles de niveau, mise en page (bande, feuille, boîte, crayons ≥ 12 vmin) en repassage et en coloriage sur 6 tailles, frigo.
+- `node tools/shot.js [--only id]` : `/tmp/dessine-shots/planche.png` (tous les dessins coloriés) + captures du jeu (paysage, portrait, téléphone).
+- `node tools/make-icons.js` : icônes depuis les dessins.
+
+## Mise en ligne
+
+`python3 ../jeux-thea/tools/build.py .`, commit, `git push`, puis `python3 ~/.openclaw/scripts/coolify-deploy.py dessine` (Coolify construit depuis le dépôt ; pas de webhook). L'app Coolify `dessine` (projet `thea`), l'ingress cloudflared et le CNAME sont l'affaire de Clawd, jamais d'ici.
+
+<!-- COMMUN:DEBUT (bloc synchronisé depuis jeux-thea/docs/CLAUDE-commun.md, ne pas éditer ici) -->
+## Consignes communes aux jeux de Théa
+
+> Bloc synchronisé : source `jeux-thea/docs/CLAUDE-commun.md`. **Ne pas le modifier dans un jeu** : modifier la source, puis `python3 ../jeux-thea/tools/sync.py` (depuis un jeu) ou `python3 tools/sync.py` (depuis `jeux-thea`).
+> Référence complète : `docs/FRAMEWORK.md` (copie synchronisée dans chaque dépôt). **La lire par section** (sommaire en tête), jamais en entière sans raison.
+
+### Pour qui
+Théa, **3 ans**, sur tablette. Elle ne lit pas.
+
+### Règles de conception (Alban, non négociables) → FRAMEWORK § 3
+- **Aucun texte à lire**, tout passe par l'image, l'animation et le geste.
+- **Pas de voix de synthèse** (ni `speechSynthesis`, ni voix générée). Bruitages permis, mais le jeu reste compréhensible son coupé.
+- **Jamais un bouton posé sur un élément de jeu**, ni un élément sur un autre (contrôlé par test).
+- **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
+- **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
+- **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+
+### Pile technique → FRAMEWORK § 2, 5, 6
+- **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.
+- **GSAP 3.15.1** (cœur + Draggable + InertiaPlugin + MotionPathPlugin + Flip) pour toute animation qui réagit à l'enfant, tout enchaînement et tout glisser-déposer. Optionnels : Physics2DPlugin, MorphSVGPlugin.
+- **Howler.js 2.2.4** pour les bruitages, **canvas-confetti 1.9.4** pour la fête de fin.
+- Bibliothèques **copiées dans `vendor/`**, jamais chargées depuis un CDN (hors ligne + Cloudflare Access). Ajouter les nouveaux fichiers à `sw.js`.
+- Phaser / KAPLAY / PixiJS : non (KAPLAY seulement pour un futur jeu d'action). Rive / Lottie : non.
+- Kit commun `thea-kit.js` : **source dans `jeux-thea`**, copie dans chaque jeu, **jamais modifiée dans un jeu** (FRAMEWORK § 9).
+
+### Économie de tokens (obligatoire) → FRAMEWORK § 12
+1. Lire ce fichier, puis seulement la section utile de `docs/FRAMEWORK.md`.
+2. **Ne jamais lire en entier** un fichier de contenu (dessins, recettes, tableaux) : `grep -n` puis lire autour.
+3. **Ne jamais ouvrir `vendor/`, `node_modules/`.**
+4. **Ne jamais réécrire ce que la pile fait** : glisser → Draggable ; enchaînement → `gsap.timeline()` ; attente → `gsap.delayedCall()` ; déplacement dans le DOM → Flip ; son → Howler. Un `pointermove` fait main ou des `setTimeout` en cascade = signal d'alerte.
+5. Éditions ciblées, jamais réécrire un fichier entier. Un sujet par modification.
+6. **Tests ciblés, pas de bout en bout par réflexe** (règle d'or d'Alban, 28/11/2026) : une fonction ajoutée ou corrigée se teste *spécifiquement* (`--only <id>`, l'écran ou le geste touché). La suite complète (`play-check.js` sans filtre, `overlap-check.js` toutes tailles) **seulement pour un gros changement** (moteur, kit commun, mise en page, migration). Toujours ne lire que la fin (`… 2>&1 | tail -20`).
+7. Le contenu est déclaratif : ajouter une recette ou un tableau ne touche pas au moteur.
+8. Mettre à jour README + partie spécifique de ce `CLAUDE.md` quand la structure change.
+
+### Tests et mise en ligne → FRAMEWORK § 10, 11
+- **Aucune mise en ligne sans tests verts** (dernière ligne `VERDICT: OK`) : les tests *ciblés* sur ce qui a changé suffisent pour une petite modif (règle 6). `playwright-core` est installé dans `~/thea-jeux/node_modules` (Chrome : `/Applications/Google Chrome.app`).
+- Les nouveaux dessins restent à valider par Alban sur la tablette.
+- **Numéro de build** : après toute modification, avant le commit, `python3 ../jeux-thea/tools/build.py` (jamais de numéro ni de `VERSION` à la main) → FRAMEWORK § 11.
+- **Un `git push` ne met pas en ligne** : voir la commande propre au jeu ci-dessous.
+- Commits en français, messages courts et parlants. Dépôts publics : jamais de secret, jamais `deploy.py` (local, gitignoré).
+<!-- COMMUN:FIN -->

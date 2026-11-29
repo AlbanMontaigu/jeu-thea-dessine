@@ -1,0 +1,80 @@
+/* Trace et colorie : mise en page et décor.
+   Chaque élément a sa case : la feuille et la boîte de crayons ne se chevauchent pas ;
+   les boutons du kit sont rangés dans la bande du haut (TheaKit.dock). CSS = décor ; ce qui réagit = GSAP. */
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+body { display: grid; grid-template-rows: 12vmin 1fr; background: #fdf3e1;
+  background-image: radial-gradient(circle at 1.5vmin 1.5vmin, #f3dfbd 0 .45vmin, transparent .5vmin);
+  background-size: 5vmin 5vmin;
+  font-family: system-ui, "Noto Color Emoji", "Apple Color Emoji", sans-serif; }
+.hidden { display: none !important; }
+
+/* ---------- Bande du haut ---------- */
+.bar { position: relative; display: flex; align-items: center; gap: 2vmin; padding: 1.2vmin 2.5vmin; --tk-size: 9vmin;
+  background: rgba(255, 255, 255, .6); box-shadow: 0 .4vmin 0 rgba(0, 0, 0, .05); }
+.bar .kit { display: flex; align-items: center; gap: 2vmin; }
+.bar .tk-build { position: absolute; left: 50%; bottom: .3vmin; transform: translateX(-50%); margin: 0; }
+.niveaux { display: flex; gap: 2vmin; margin-left: 2vmin; }
+.niveau { display: flex; align-items: center; justify-content: center; gap: .6vmin; height: 8vmin; min-width: 9vmin; padding: 0 1.4vmin;
+  border: none; border-radius: 4vmin; background: rgba(255, 255, 255, .7); box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); cursor: pointer; opacity: .6; }
+.niveau span { width: 2vmin; height: 2vmin; border-radius: 50%; background: #e07a2f; }
+.niveau.on { opacity: 1; background: #fff; box-shadow: 0 0 0 .5vmin #e07a2f, 0 .5vmin 0 rgba(0, 0, 0, .12); }
+/* mode facile (pour les parents, 2 tapes) : discret tant qu'il est éteint */
+.easy-btn { width: 8vmin; height: 8vmin; border: none; border-radius: 50%; background: rgba(255, 255, 255, .7); font-size: 4.4vmin; line-height: 1;
+  box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); opacity: .45; filter: grayscale(1); cursor: pointer; padding: 0; }
+.easy-btn.armed { opacity: .8; filter: none; }
+.easy-btn.on { opacity: 1; filter: none; box-shadow: 0 0 0 .5vmin #6ad35a, 0 .5vmin 0 rgba(0, 0, 0, .12); }
+.frigo-btn { margin-left: auto; display: flex; align-items: center; gap: 1vmin; height: 10vmin; padding: 0 1.4vmin 0 .8vmin;
+  border-radius: 5vmin; background: #fff; box-shadow: 0 .6vmin 0 rgba(0, 0, 0, .12); cursor: pointer; }
+.frigo-btn .icone { width: 7vmin; height: 9vmin; display: block; }
+.frigo-btn svg { width: 100%; height: 100%; display: block; }
+.dernier { width: 7vmin; height: 7vmin; display: block; }
+.dernier:empty { display: none; }
+
+/* ---------- L'atelier ----------
+   paysage : feuille | boîte (2 colonnes de crayons) ; portrait : feuille, puis la boîte en bas (4 colonnes). */
+body { --crayon: 13vmin; }
+.atelier { position: relative; display: grid; gap: 2.5vmin; padding: 2.5vmin; min-height: 0; min-width: 0; }
+@media (orientation: landscape) { .atelier { grid-template-columns: minmax(0, 1fr) auto; } .boite { grid-template-columns: repeat(2, auto); } }
+@media (orientation: portrait)  { .atelier { grid-template-rows: minmax(0, 1fr) auto; } .boite { grid-template-columns: repeat(4, auto); } }
+
+.feuille-zone { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; container-type: size; }
+.feuille { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); background: #fffdf8; border-radius: 3vmin;
+  box-shadow: 0 1vmin 0 rgba(0, 0, 0, .08), 0 0 0 .4vmin #f0e2c8; }
+.feuille svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.proxy { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
+.guide { fill: none; stroke: #8f9aa6; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 5.2; }
+.trace { visibility: hidden; fill: none; stroke: #3b2f2f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.trace.on { visibility: visible; }
+.regions .coup { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+
+/* la boîte de crayons (un vrai étui en fer) : fermée pendant qu'on repasse le trait */
+.boite { display: grid; gap: 2vmin; place-content: center; place-items: center; align-self: center; justify-self: center; padding: 2.5vmin;
+  background: #3f7fc9; border-radius: 3vmin; box-shadow: inset 0 -1vmin 0 rgba(0, 0, 0, .18), 0 .8vmin 0 rgba(0, 0, 0, .12);
+  transition: opacity .3s, filter .3s; }
+.boite.ferme { opacity: .45; filter: grayscale(.7); }
+.crayon { width: var(--crayon); height: var(--crayon); border-radius: 2.5vmin; background: #2f6bb0; display: flex; align-items: flex-end; justify-content: center;
+  overflow: hidden; cursor: pointer; touch-action: none; }
+.crayon svg { width: 40%; height: 112%; display: block; pointer-events: none; transform: translateY(14%); transition: transform .15s; }
+.crayon.on { background: #fff; box-shadow: 0 0 0 .7vmin #ffd23f; }
+.crayon.on svg { transform: translateY(2%); }
+.boite.aide .crayon { box-shadow: 0 0 0 .6vmin #ffd23f; }
+
+/* ---------- Le frigo ---------- */
+.frigo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(60, 50, 40, .45); }
+.porte { width: min(92vw, 150vmin); max-height: 86vh; overflow: auto; background: #eef5fb; border-radius: 4vmin; border: 1vmin solid #c9d7e3;
+  box-shadow: 0 2vmin 4vmin rgba(0, 0, 0, .25); padding: 3vmin; }
+.dessins { display: grid; grid-template-columns: repeat(auto-fill, minmax(22vmin, 1fr)); gap: 3vmin; }
+.dessin { position: relative; aspect-ratio: 1; background: #fff; border-radius: 1vmin; padding: 1.5vmin; box-shadow: 0 .6vmin 1vmin rgba(0, 0, 0, .12); }
+.dessin::before { content: ""; position: absolute; top: -1.2vmin; left: 50%; width: 3.6vmin; height: 3.6vmin; margin-left: -1.8vmin; border-radius: 50%;
+  background: var(--aimant, #ef4444); box-shadow: 0 .4vmin 0 rgba(0, 0, 0, .2); }
+.dessin svg { width: 100%; height: 100%; display: block; }
+.dessin.vide { background: transparent; box-shadow: none; border: .5vmin dashed #c9d7e3; }
+.dessin.vide::before { display: none; }
+
+/* ---------- Effets ---------- */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.flyer, .spark { position: absolute; left: 0; top: 0; }
+.flyer svg, .spark svg { width: 100%; height: 100%; display: block; }
+.flyer { background: #fff; border-radius: 1vmin; box-shadow: 0 .8vmin 1.6vmin rgba(0, 0, 0, .2); }
