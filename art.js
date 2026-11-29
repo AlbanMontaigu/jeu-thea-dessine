@@ -53,6 +53,28 @@ const DETAILS = {
   'nuages-arc': () => [[14, 76], [86, 76]].map(([x, y]) => `<path d="M${x - 11} ${y + 5} Q${x - 12} ${y - 3} ${x - 5} ${y - 3} Q${x - 3} ${y - 10} ${x + 3} ${y - 6} Q${x + 11} ${y - 7} ${x + 11} ${y + 1} Q${x + 13} ${y + 6} ${x + 7} ${y + 6} H${x - 8} Q${x - 11} ${y + 6} ${x - 11} ${y + 5} Z" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`).join(''),
   carapace: () => ln('M30 64 Q32 52 48 48 Q64 52 66 64 M48 48 V42 M34 55 L26 53 M62 55 L70 53', 1.8),
   'visage-tortue': () => dot(92, 52, 1.8) + ln('M88 57 Q91 59 94 57', 1.6) + `<path d="M16 60 L8 64 L16 64 Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  nervures: () => ln('M50 95 V20', 2.2) + ln('M50 40 L39 32 M50 40 L61 32 M50 56 L35 46 M50 56 L65 46 M50 72 L39 64 M50 72 L61 64', 1.6),
+  'reflet-citron': () => ln('M26 40 Q34 32 48 31', 3, '#ffffffcc') + dot(10, 50, 1.6) + dot(90, 50, 1.6),
+  trous: () => dot(62, 60, 5, '#fffdf8', INK) + dot(74, 47, 3.5, '#fffdf8', INK) + dot(40, 64, 3.5, '#fffdf8', INK) + dot(76, 64, 2.5, '#fffdf8', INK),
+  pepites: () => [[38, 36], [60, 32], [66, 52], [44, 56], [30, 50], [56, 70], [38, 70], [70, 66]].map(([x, y]) => dot(x, y, 3, '#7c4a1e')).join(''),
+  'tiges-cerises': () => ln('M34 55 Q40 32 56 16 M64 53 Q60 32 56 16', 2.2) +
+    `<path d="M56 16 Q66 8 76 14 Q66 20 56 16 Z" fill="#4ade80" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>` + ln('M28 62 Q29 58 32 57', 2.4, '#ffffffcc') + ln('M58 60 Q59 56 62 55', 2.4, '#ffffffcc'),
+  pepins: () => [[36, 46], [50, 44], [64, 46], [30, 58], [44, 58], [58, 58], [70, 58], [38, 70], [52, 70], [64, 70], [46, 80], [56, 80]]
+    .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.3" ry="2" fill="#fde047" stroke="${INK}" stroke-width=".6"/>`).join(''),
+  neige: () => `<rect x="38" y="4" width="24" height="11" rx="1.5" fill="${INK}"/><rect x="33" y="13" width="34" height="3.5" rx="1.5" fill="${INK}"/>` +
+    dot(45, 25, 2) + dot(55, 25, 2) + `<path d="M50 29 L63 31.5 L50 34 Z" fill="#fb923c" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    dot(44, 36, 1.2) + dot(48, 37.5, 1.2) + dot(52, 37.5, 1.2) + dot(56, 36, 1.2) + dot(50, 56, 2.4) + dot(50, 66, 2.4) + dot(50, 76, 2.4) +
+    ln('M27 60 L12 50 M73 60 L88 50 M16 53 L12 46 M84 53 L88 46', 2.2, '#8d5a2b'),
+  glacage: () => ln('M24 42 Q30 48 36 42 Q42 48 48 42 Q54 48 60 42 Q66 48 72 42 L76 42', 2) + ln('M14 70 H86', 1.6) + [22, 34, 46, 58, 70, 80].map(x => dot(x, 78, 1.6, '#f9a8d4', INK)).join(''),
+  bougie: () => `<rect x="47" y="19" width="6" height="15" rx="1" fill="#fff" stroke="${INK}" stroke-width="1.8"/>` +
+    `<path d="M50 6 Q55 12 52 16 Q50 18 48 16 Q45 12 50 6 Z" fill="#fb923c" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`,
+  'pois-coccinelle': () => [[39, 50, 4.5], [36, 66, 5], [42, 77, 3.5], [61, 50, 4.5], [64, 66, 5], [58, 77, 3.5]].map(([x, y, r]) => dot(x, y, r)).join('') +
+    dot(44, 29, 2.2, '#fff', INK) + dot(56, 29, 2.2, '#fff', INK) + ln('M45 21.5 Q40 12 35 9 M55 21.5 Q60 12 65 9', 1.8) + dot(35, 9, 1.8) + dot(65, 9, 1.8),
+  'yeux-hibou': () => dot(40, 42, 4.2) + dot(60, 42, 4.2) + dot(41.5, 40.5, 1.3, '#fff') + dot(61.5, 40.5, 1.3, '#fff') +
+    `<path d="M46 52 H54 L50 60 Z" fill="#fb923c" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
+    ln('M40 68 q3 3 6 0 M48 68 q3 3 6 0 M56 68 q3 3 6 0 M44 76 q3 3 6 0 M52 76 q3 3 6 0', 1.6) + ln('M30 50 Q24 62 30 74 M70 50 Q76 62 70 74', 1.8),
+  'vitre-camion': () => `<path d="M64 45 H75 L82 52 H64 Z" fill="#e0f2fe" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` +
+    dot(24, 75, 3, '#e5e7eb', INK) + dot(74, 75, 3, '#e5e7eb', INK) + ln('M20 40 H46 M20 48 H46 M20 56 H46', 1.4, '#ffffff99'),
 };
 const detailsSVG = shape => shape.details.map(k => DETAILS[k]()).join('');
 

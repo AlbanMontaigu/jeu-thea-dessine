@@ -41,6 +41,10 @@ const SHAPES = {
   lune: { level: 1, icon: '🌙', strokes: ['M60 16 A35.4 35.4 0 1 0 60 84 A40 40 0 0 1 60 16 Z'], regions: ['M60 16 A35.4 35.4 0 1 0 60 84 A40 40 0 0 1 60 16 Z'], details: ['visage-lune', 'etoiles'] },
   oeuf: { level: 1, icon: '🥚', strokes: ['M50 12 C70 12 80 44 80 60 C80 78 66 90 50 90 C34 90 20 78 20 60 C20 44 30 12 50 12 Z'], regions: ['M50 12 C70 12 80 44 80 60 C80 78 66 90 50 90 C34 90 20 78 20 60 C20 44 30 12 50 12 Z'], details: ['pois-oeuf'] },
   goutte: { level: 1, icon: '💧', strokes: ['M50 10 C58 26 76 44 76 62 C76 78 64 88 50 88 C36 88 24 78 24 62 C24 44 42 26 50 10 Z'], regions: ['M50 10 C58 26 76 44 76 62 C76 78 64 88 50 88 C36 88 24 78 24 62 C24 44 42 26 50 10 Z'], details: ['visage-goutte'] },
+  feuille: { level: 1, icon: '🍃', strokes: ['M50 88 C20 70 18 30 50 12 C82 30 80 70 50 88 Z'], regions: ['M50 88 C20 70 18 30 50 12 C82 30 80 70 50 88 Z'], details: ['nervures'] },
+  citron: { level: 1, icon: '🍋', strokes: ['M10 50 C20 22 80 22 90 50 C80 78 20 78 10 50 Z'], regions: ['M10 50 C20 22 80 22 90 50 C80 78 20 78 10 50 Z'], details: ['reflet-citron'] },
+  fromage: { level: 1, icon: '🧀', strokes: ['M10 72 L84 30 V72 Z'], regions: ['M10 72 L84 30 V72 Z'], details: ['trous'] },
+  cookie: { level: 1, icon: '🍪', strokes: [circleD(50, 50, 32)], regions: [circleD(50, 50, 32)], details: ['pepites'] },
 
   /* ---------- Niveau 2 : deux traits, ou des coins ---------- */
   maison: { level: 2, icon: '🏠',
@@ -72,6 +76,12 @@ const SHAPES = {
   tasse: { level: 2, icon: '☕',
     strokes: ['M20 34 H72 V62 Q72 81 46 81 Q20 81 20 62 Z', 'M10 87 Q46 79 82 87 Q46 96 10 87 Z'],
     regions: ['M10 87 Q46 79 82 87 Q46 96 10 87 Z', 'M20 34 H72 V62 Q72 81 46 81 Q20 81 20 62 Z'], details: ['anse', 'vapeur'] },
+  cerises: { level: 2, icon: '🍒', strokes: [circleD(34, 68, 13), circleD(64, 66, 13)], regions: [circleD(34, 68, 13), circleD(64, 66, 13)], details: ['tiges-cerises'] },
+  fraise: { level: 2, icon: '🍓',
+    strokes: ['M50 88 C30 78 16 56 22 40 C26 30 40 30 50 34 C60 30 74 30 78 40 C84 56 70 78 50 88 Z', 'M50 33 Q38 28 30 20 L40 22 L44 12 L50 20 L56 12 L60 22 L70 20 Q62 28 50 33 Z'],
+    regions: ['M50 88 C30 78 16 56 22 40 C26 30 40 30 50 34 C60 30 74 30 78 40 C84 56 70 78 50 88 Z', 'M50 33 Q38 28 30 20 L40 22 L44 12 L50 20 L56 12 L60 22 L70 20 Q62 28 50 33 Z'], details: ['pepins'] },
+  bonhomme: { level: 2, icon: '⛄', strokes: [circleD(50, 66, 24), circleD(50, 28, 14)], regions: [circleD(50, 66, 24), circleD(50, 28, 14)], details: ['neige'] },
+  gateau: { level: 2, icon: '🎂', strokes: ['M14 56 H86 V86 H14 Z', 'M24 56 V34 H76 V56'], regions: ['M14 56 H86 V86 H14 Z', 'M24 34 H76 V56 H24 Z'], details: ['glacage', 'bougie'] },
 
   /* ---------- Niveau 3 : trois traits ou plus ---------- */
   fleur: { level: 3, icon: '🌼',
@@ -100,6 +110,15 @@ const SHAPES = {
   tortue: { level: 3, icon: '🐢',
     strokes: ['M16 64 C16 32 80 32 80 64 Z', circleD(90, 54, 8), 'M26 64 V76 H38 V64', 'M58 64 V76 H70 V64'],
     regions: ['M26 64 V76 H38 V64 Z', 'M58 64 V76 H70 V64 Z', 'M16 64 C16 32 80 32 80 64 Z', circleD(90, 54, 8)], details: ['carapace', 'visage-tortue'] },
+  coccinelle: { level: 3, icon: '🐞',
+    strokes: ['M36 40.5 A15 15 0 1 1 64 40.5 Q50 31 36 40.5 Z', circleD(50, 60, 24), 'M50 36 V84'],
+    regions: ['M36 40.5 A15 15 0 1 1 64 40.5 Q50 31 36 40.5 Z', 'M50 36 A24 24 0 0 0 50 84 Z', 'M50 36 A24 24 0 0 1 50 84 Z'], details: ['pois-coccinelle'] },
+  hibou: { level: 3, icon: '🦉',
+    strokes: ['M30 30 L26 14 L40 24 Q50 20 60 24 L74 14 L70 30 C82 46 80 78 50 86 C20 78 18 46 30 30 Z', circleD(40, 42, 9), circleD(60, 42, 9)],
+    regions: ['M30 30 L26 14 L40 24 Q50 20 60 24 L74 14 L70 30 C82 46 80 78 50 86 C20 78 18 46 30 30 Z', circleD(40, 42, 9), circleD(60, 42, 9)], details: ['yeux-hibou'] },
+  camion: { level: 3, icon: '🚚',
+    strokes: ['M8 30 H58 V66 H8 Z', 'M58 40 H76 L88 52 V66 H58', circleD(24, 75, 8.5), circleD(74, 75, 8.5)],
+    regions: ['M8 30 H58 V66 H8 Z', 'M58 40 H76 L88 52 V66 H58 Z', circleD(24, 75, 8.5), circleD(74, 75, 8.5)], details: ['vitre-camion'] },
 };
 
 /* Les crayons de la boîte (dans l'ordre). */

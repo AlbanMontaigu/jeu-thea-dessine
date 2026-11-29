@@ -5,7 +5,7 @@ https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison,
 ## Fichiers (où chercher)
 
 - `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête et frigo (`finish`, `drawFrigoBtn`, `openFrigo`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide (`armHelp`, `ghost`, `pulseEmpty`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `fly`, `bump`, `sparkle`, `party`.
-- `content.js` : **contenu** — `SHAPES` (26 dessins : 9 / 10 / 7 par niveau, contrat ci-dessous), générateurs `circleD` / `starD` / `petalsD`, `CRAYONS` (8), `LEVELS` (tolérance, rayon du crayon, part à frotter), `SETTINGS`.
+- `content.js` : **contenu** — `SHAPES` (37 dessins : 13 / 14 / 10 par niveau, contrat ci-dessous), générateurs `circleD` / `starD` / `petalsD`, `CRAYONS` (8), `LEVELS` (tolérance, rayon du crayon, part à frotter), `SETTINGS`.
 - `art.js` : **dessins** SVG — `DETAILS` (yeux, ficelle, fenêtres… ajoutés quand le trait est fini), `drawingSVG(id, couleurs)` (frigo, icône), `PENCIL`, `CRAYON(c)`, `FRIGO`, `STAR`.
 - `style.css` : bande du haut (kit, niveaux, 🐣, frigo), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`), frigo.
 - `sounds/` : bruitages copiés du véto (pop, ding, non, scratch = crayon, clic, tampon = aimant). Aucune voix.
