@@ -59,6 +59,7 @@ body { --crayon: 13vmin; }
 .crayon svg { width: 40%; height: 112%; display: block; pointer-events: none; transform: translateY(14%); transition: transform .15s; }
 .crayon.on { background: #fff; box-shadow: 0 0 0 .7vmin #ffd23f; }
 .crayon.on svg { transform: translateY(2%); }
+.crayon.en-main svg { opacity: .2; } /* il est dans la main de Théa, sur la feuille */
 .boite.aide .crayon { box-shadow: 0 0 0 .6vmin #ffd23f; }
 
 /* ---------- Le frigo ---------- */

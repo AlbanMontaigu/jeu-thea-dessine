@@ -2,7 +2,8 @@
 //  - repasser : un doigt loin du pointillé ne fait rien avancer ; le 1er trait se repasse en tenant le crayon par le corps
 //    (décalé du trait), les suivants le doigt sur le pointillé → trait fini, puis coloriage ;
 //  - colorier : sans crayon choisi, rien ne se colorie (la boîte gigote) ; un coup de crayon commencé dans une zone et
-//    poussé dehors ne colorie QUE cette zone (pas de débordement, coups découpés) ; frotter chaque zone → elle se remplit
+//    poussé dehors ne colorie QUE cette zone (pas de débordement, coups découpés) ; le crayon choisi sort de la boîte et suit
+//    le doigt pendant qu'on frotte, puis y retourne ; frotter chaque zone → elle se remplit
 //    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, le dessin va sur le frigo, un autre arrive ;
 //  - mode facile (sur le premier dessin testé) : une tape trace le trait, une tape remplit la zone ;
 //  - pastilles de niveau (gardées) ; mise en page à toutes les tailles : bande, feuille, boîte ne se chevauchent pas,
@@ -94,6 +95,16 @@ const server = http.createServer((req, res) => {
         if (s.regions.slice(1).some(r => r.coups || r.count)) fail(`${id} : un coup de crayon déborde sur une autre zone`);
         const clipped = await page.evaluate(() => [...document.querySelectorAll('.coup')].every(c => /url\(#clip\d+\)/.test(c.parentNode.getAttribute('clip-path'))));
         if (!clipped) fail(`${id} : coups de crayon non découpés à leur zone`);
+        // le crayon dans la main : visible sous le doigt pendant qu'on frotte, sa place vide dans la boîte ; parti au lâcher
+        { const a = (await zonePts(0))[0], b = (await zonePts(0)).slice(-1)[0];
+          await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2); await page.mouse.move(b.x, b.y);
+          await page.waitForTimeout(80);
+          const h = await page.evaluate(([x, y]) => { const g = document.querySelector('.crayon-main'), tip = toScreen(gsap.getProperty(g, 'x'), gsap.getProperty(g, 'y'));
+            return { op: +gsap.getProperty(g, 'opacity'), d: Math.hypot(tip.x - x, tip.y - y), vide: !!document.querySelector('.crayon.on.en-main') }; }, [b.x, b.y]);
+          if (h.op < .9 || h.d > 3) fail(`${id} : le crayon ne suit pas le doigt en coloriant (opacité ${h.op}, écart ${h.d.toFixed(0)} px)`);
+          if (!h.vide) fail(`${id} : le crayon pris reste aussi dans la boîte`);
+          await page.mouse.up(); await page.waitForTimeout(150);
+          if (await page.evaluate(() => +gsap.getProperty(document.querySelector('.crayon-main'), 'opacity') > .1 || !!document.querySelector('.crayon.en-main'))) fail(`${id} : le crayon reste sur la feuille au lâcher`); }
         // frotter chaque zone avec un crayon différent
         const nReg = s.regions.length, cols = await page.evaluate(() => CRAYONS.map(c => c.id));
         for (let i = 0; i < nReg; i++) {
