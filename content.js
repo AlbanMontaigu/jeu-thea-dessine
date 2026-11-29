@@ -85,9 +85,9 @@ const CRAYONS = [
 /* Réglages par niveau (unités du dessin : 100 = la feuille).
    tol : distance au pointillé tolérée ; brush : rayon du crayon ; cover : part de la zone à frotter avant qu'elle se remplisse. */
 const LEVELS = {
-  1: { tol: 11, brush: 8, cover: .45 },
-  2: { tol: 9, brush: 7, cover: .5 },
-  3: { tol: 7.5, brush: 6, cover: .55 },
+  1: { tol: 11, brush: 5.5, cover: .55 },   // trait plus fin et un peu plus à frotter (Alban, 29/11 : « ça se remplit trop vite »)
+  2: { tol: 9, brush: 5, cover: .6 },
+  3: { tol: 7.5, brush: 4.5, cover: .65 },
 };
 const SETTINGS = {
   easyTol: 1.6,        // mode facile : tolérance × 1,6 (et une tape trace toute seule / remplit la zone)
