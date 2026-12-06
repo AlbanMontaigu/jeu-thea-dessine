@@ -7,7 +7,8 @@
 //    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, le dessin va sur le frigo, un autre arrive ;
 //  - mode facile (sur le premier dessin testé) : une tape trace le trait, une tape remplit la zone ;
 //  - pastilles de niveau (gardées) ; mise en page à toutes les tailles : bande, feuille, boîte ne se chevauchent pas,
-//    crayons ≥ 12 vmin, dans l'écran et dans la boîte, boutons dans la bande ; le frigo s'ouvre et se referme.
+//    crayons ≥ 12 vmin, dans l'écran et dans la boîte, boutons dans la bande (👆 ≥ 12 vmin) ; le frigo s'ouvre et se referme ;
+//  - aide : rien ne vient seul, après 8 s seul le bouton 👆 bouge ; une tape dessus = doigt fantôme / boîte qui s'allume.
 // node tools/play-check.js [--only coeur,fleur] [--size 1280x800,...] [--layout] (mise en page seule)
 // Les parties se jouent à la première taille ; la mise en page à toutes. Dernière ligne : VERDICT: OK|FAIL.
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -137,6 +138,24 @@ const server = http.createServer((req, res) => {
       if (!await waitFor(() => game.level === 3 && SHAPES[game.shape].level === 3 && localStorage.getItem('dessine.niveau') === '3', null, 3000)) fail('pastille de niveau 3 sans effet');
     }
 
+    // --- aide (première taille) : rien ne vient seul ; après 8 s seul le bouton 👆 bouge ; une tape dessus = doigt fantôme,
+    //     puis au coloriage sans crayon : la boîte s'allume
+    if (si === 0) {
+      if (await go('d=voiture&n=1')) {
+        await page.waitForTimeout(900);   // 8 s à ×20 = 0,4 s
+        const pre = await page.evaluate(() => ({ nudge: !!document.querySelector('.bar .tk-help.tk-nudge'), ghost: !!document.querySelector('.fantome'), boite: document.querySelector('#boite').classList.contains('aide') }));
+        if (!pre.nudge) fail('aide : le bouton 👆 ne bouge pas après 8 s');
+        if (pre.ghost || pre.boite) fail('aide : une aide est venue toute seule');
+        await page.click('.bar .tk-help', { force: true });
+        if (!await waitFor(() => !!document.querySelector('.fantome'), null, 1500)) fail('aide (trait) : pas de doigt fantôme après la tape sur 👆');
+        if (await page.evaluate(() => document.querySelector('.tk-help').classList.contains('tk-nudge'))) fail('aide : le bouton bouge encore après la tape');
+        await page.evaluate(() => { while (game.phase === 'trace') finishStroke(); });
+        await page.waitForTimeout(900);
+        if (await page.evaluate(() => document.querySelector('#boite').classList.contains('aide'))) fail('aide (coloriage) : la boîte s\'allume toute seule');
+        await page.click('.bar .tk-help', { force: true });
+        if (!await waitFor(() => document.querySelector('#boite').classList.contains('aide'), null, 1500)) fail('aide (coloriage) : la boîte ne s\'allume pas après la tape sur 👆');
+      } else fail('aide : pas de dessin');
+    }
     // --- mise en page, pendant le repassage puis le coloriage
     for (const phase of ['trace', 'colorie']) {
       if (!await go('d=voiture&n=3')) { fail('mise en page : pas de dessin'); break; }
@@ -156,6 +175,8 @@ const server = http.createServer((req, res) => {
           if (Math.min(r.width, r.height) < 12 * vmin) out.push(`crayon ${c.dataset.c} trop petit (${(Math.min(r.width, r.height) / vmin).toFixed(1)} vmin)`);
           if (!inside(r, b)) out.push(`crayon ${c.dataset.c} hors de la boîte`);
           cr.slice(i + 1).forEach(d => { if (inter(r, R(d))) out.push(`crayons ${c.dataset.c} ∩ ${d.dataset.c}`); }); });
+        document.querySelectorAll('.tk-help').forEach(e => e.style.animation = 'none');   // dandinement du bouton d'aide : mesurer au repos
+        const hb = document.querySelector('.bar .tk-help'); if (!hb || Math.min(R(hb).width, R(hb).height) < 12 * vmin - 1) out.push('bouton 👆 absent ou < 12 vmin');
         const btns = [...document.querySelectorAll('.bar .tk-btn, .bar .niveau, #easy-btn, #frigo-btn')];
         btns.forEach((n, i) => { const r = R(n); if (!inside(r, bar)) out.push(`bouton ${n.className || n.id} hors de la bande`);
           btns.slice(i + 1).forEach(m => { if (inter(r, R(m))) out.push(`boutons ${n.className} ∩ ${m.className}`); }); });

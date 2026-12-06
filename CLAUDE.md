@@ -4,7 +4,7 @@ https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison,
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête et frigo (`finish`, `drawFrigoBtn`, `openFrigo`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide (`armHelp`, `ghost`, `pulseEmpty`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `fly`, `bump`, `sparkle`, `party`.
+- `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête et frigo (`finish`, `drawFrigoBtn`, `openFrigo`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide sur le bouton 👆 du kit (`aide`, `armHelp`, `showHelp`, `ghost`, `pulseEmpty` ; `SETTINGS.aideS`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `fly`, `bump`, `sparkle`, `party`.
 - `content.js` : **contenu** — `SHAPES` (37 dessins : 13 / 14 / 10 par niveau, contrat ci-dessous), générateurs `circleD` / `starD` / `petalsD`, `CRAYONS` (8), `LEVELS` (tolérance, rayon du crayon, part à frotter), `SETTINGS`.
 - `art.js` : **dessins** SVG — `DETAILS` (yeux, ficelle, fenêtres… ajoutés quand le trait est fini), `drawingSVG(id, couleurs)` (frigo, icône), `PENCIL`, `CRAYON(c)`, `FRIGO`, `STAR`.
 - `style.css` : bande du haut (kit, niveaux, 🐣, frigo), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`), frigo.
@@ -56,7 +56,8 @@ Théa, **3 ans**, sur tablette. Elle ne lit pas.
 - **Pas d'échec** : une erreur fait gigoter l'objet ou dire « non » au guide, rien de plus.
 - **Gestes réalistes** : en versant, le récipient d'arrivée est en dessous ; le four s'allume avant d'enfourner ; etc.
 - **Chaque geste a un résultat visible.** Déplacer un objet = le **glisser** à sa place ; une tape seule ne déplace qu'en **mode facile** (bouton pour les parents). Les gestes qui sont des tapes dans la vie (couper, casser l'œuf, appuyer sur un bouton) restent des tapes (Alban, 29/11/2026).
-- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape, aide visuelle si rien ne se passe (≈ 10 s).
+- Grandes cibles (≈ 12 vmin min.), retour immédiat à chaque tape.
+- **L'aide ne vient jamais seule** : elle s'affiche seulement quand on tape le bouton d'aide 👆 ; si rien ne se passe (≈ 10 s), seul le bouton d'aide bouge (Alban, 06/12/2026). Bouton commun : `TheaKit.help` (FRAMEWORK § 9).
 
 ### Pile technique → FRAMEWORK § 2, 5, 6
 - **HTML + CSS + SVG + JS pur**, `<script>` classiques, pas de modules, pas d'outil de construction, pas de React/Vue.

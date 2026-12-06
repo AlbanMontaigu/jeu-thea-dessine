@@ -400,24 +400,31 @@ Draggable.create('#proxy', {
   onRelease() { game.active = -1; grab = { x: 0, y: 0 }; if (game.phase === 'colorie') handOut(); gsap.set(this.target, { x: 0, y: 0 }); },
 });
 
-/* ====== Aide si rien ne se passe ====== */
+/* ====== Aide : seulement sur le bouton 👆 (kit, dans la bande du haut) ======
+   L'aide ne vient jamais seule (Alban, 06/12/2026) : SETTINGS.aideS s sans rien faire → seul le bouton bouge.
+   Une tape dessus → l'aide appuyée (doigt fantôme sur le trait ; boîte qui s'allume ou zone vide qui s'illumine),
+   jusqu'au prochain geste. */
+const aide = window.TheaKit && TheaKit.help ? TheaKit.help({ into: $('.bar'), idle: SETTINGS.aideS, onAsk: () => showHelp() })
+  : { arm() {}, stop() {} };
+if (aide.button) $('.bar .kit').after(aide.button);
 let helpCalls = [], ghostTween = null;
 function clearHelp() {
   helpCalls.forEach(c => c.kill()); helpCalls = [];
   if (ghostTween) { ghostTween.kill(); ghostTween = null; }
   boiteEl.classList.remove('aide');
   const g = svgEl() && $('.fantome', svgEl()); if (g) g.remove();
+  aide.stop();
 }
 function armHelp() {
   clearHelp();
-  helpCalls.push(gsap.delayedCall(SETTINGS.helpSoftS, () => {
-    if (game.phase === 'trace') bump($('.crayon-papier', svgEl()));
-    if (game.phase === 'colorie') { if (!game.color) boiteEl.classList.add('aide'); else pulseEmpty(); }
-  }));
-  helpCalls.push(gsap.delayedCall(SETTINGS.helpStrongS, () => {
-    if (game.phase === 'trace') ghost();
-    if (game.phase === 'colorie') { if (!game.color) { boiteEl.classList.add('aide'); bump(boiteEl); } else pulseEmpty(); }
-  }));
+  if (game.phase === 'trace' || game.phase === 'colorie') aide.arm();
+}
+function showHelp() {
+  if (game.phase === 'trace') { if (!ghostTween) { bump($('.crayon-papier', svgEl())); ghost(); } }
+  else if (game.phase === 'colorie') {
+    if (!game.color) { boiteEl.classList.add('aide'); bump(boiteEl); }
+    else { pulseEmpty(); helpCalls.push(gsap.delayedCall(2.5, showHelp)); }   // la zone vide se rallume jusqu'au prochain geste
+  }
 }
 // un doigt fantôme repasse le bout de trait suivant, en boucle
 function ghost() {

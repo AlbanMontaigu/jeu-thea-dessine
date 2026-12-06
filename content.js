@@ -137,6 +137,6 @@ const LEVELS = {
 const SETTINGS = {
   easyTol: 1.6,        // mode facile : tolérance × 1,6 (et une tape trace toute seule / remplit la zone)
   lookAhead: 28,       // le doigt peut avancer d'au plus 28 unités d'un coup (évite de sauter d'un bout à l'autre d'un rond)
-  helpSoftS: 8, helpStrongS: 16,
+  aideS: 8,            // s sans rien faire → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)
   frigoMax: 40,        // dessins gardés sur le frigo (tablette)
 };

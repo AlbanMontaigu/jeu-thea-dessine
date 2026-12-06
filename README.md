@@ -8,7 +8,7 @@ Jeu pour Théa (3 ans, tablette) : https://dessine.montaigu.org (derrière Cloud
 2. **Colorier** — la boîte de crayons s'ouvre (8 couleurs). Une tape sur un crayon le choisit. Elle frotte une zone : le crayon sort de la boîte et sa pointe suit son doigt, bien incliné, puis il y retourne quand elle lève le doigt. Le coloriage reste dans la zone où le doigt s'est posé, même si le doigt sort (**on ne peut pas déborder**). Assez frotté → la zone se remplit proprement de la couleur. Une zone déjà coloriée peut changer de couleur.
 3. **Fête** — tout est colorié : confettis, le dessin s'envole vers le **frigo** (bouton en haut à droite, avec le dernier dessin). Une tape sur le frigo montre tous les dessins aimantés ; une tape n'importe où le referme. Un nouveau dessin arrive.
 
-Pas d'échec : un doigt loin du trait ne fait rien ; frotter sans crayon fait gigoter la boîte ; frotter hors du dessin ne fait rien. Aide si rien ne se passe : le crayon gigote (8 s), puis un doigt fantôme repasse le bout de trait suivant (16 s) ; au coloriage, la boîte clignote ou une zone vide s'illumine.
+Pas d'échec : un doigt loin du trait ne fait rien ; frotter sans crayon fait gigoter la boîte ; frotter hors du dessin ne fait rien. Aide seulement sur demande : bouton main 👆 dans la bande du haut (kit commun). Après 8 s sans rien faire, seul ce bouton bouge ; une tape dessus fait repasser le bout de trait suivant par un doigt fantôme, ou, au coloriage, allume la boîte (pas de crayon choisi) ou une zone vide, jusqu'au prochain geste.
 
 ## Niveaux (pastilles en haut, gardées sur la tablette)
 
