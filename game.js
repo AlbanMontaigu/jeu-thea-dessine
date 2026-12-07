@@ -420,11 +420,27 @@ function armHelp() {
   if (game.phase === 'trace' || game.phase === 'colorie') aide.arm();
 }
 function showHelp() {
-  if (game.phase === 'trace') { if (!ghostTween) { bump($('.crayon-papier', svgEl())); ghost(); } }
+  if (game.phase === 'trace') { if (!ghostTween) { bump($('.crayon-papier', svgEl())); ghost(); } showMe(); }
   else if (game.phase === 'colorie') {
-    if (!game.color) { boiteEl.classList.add('aide'); bump(boiteEl); }
-    else { pulseEmpty(); helpCalls.push(gsap.delayedCall(2.5, showHelp)); }   // la zone vide se rallume jusqu'au prochain geste
+    if (!game.color) { boiteEl.classList.add('aide'); bump(boiteEl); showMe(); }
+    else { pulseEmpty(); showMe(); helpCalls.push(gsap.delayedCall(2.5, showHelp)); }   // la zone vide se rallume jusqu'au prochain geste
   }
+}
+/* projecteur + main du kit (Alban, 07/12/2026 : l'aide doit montrer clairement quoi faire) */
+function svgPt(p) {
+  const s = svgEl(), m = s && s.getScreenCTM(); if (!m || !p) return null;
+  const q = s.createSVGPoint(); q.x = p.x; q.y = p.y; const r = q.matrixTransform(m); return { x: r.x, y: r.y };
+}
+function showMe() {
+  if (!window.TheaKit || !TheaKit.show || TheaKit.showing()) return;
+  if (game.phase === 'trace') {
+    const pen = $('.crayon-papier', svgEl()), to = Math.min(PTS.length - 1, game.done + Math.round(26 / STEP));
+    return TheaKit.show({ on: [pen, () => svgPt(PTS[to])], from: () => svgPt(PTS[game.done]), to: () => svgPt(PTS[to]), pad: 1.5 });
+  }
+  if (!game.color) return TheaKit.show({ on: [boiteEl], tap: boiteEl, pad: 1 });
+  const r = game.regions.find(z => !z.filled); if (!r) return;
+  const at = f => () => { const b = r.g.getBoundingClientRect(); return { x: b.left + b.width * f, y: b.top + b.height / 2 }; };
+  TheaKit.show({ on: [r.g], from: at(.3), to: at(.7), pad: 1.5 });
 }
 // un doigt fantôme repasse le bout de trait suivant, en boucle
 function ghost() {
