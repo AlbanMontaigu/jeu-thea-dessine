@@ -114,7 +114,18 @@ const STEP = .5;    // les traits sont échantillonnés tous les 0,5 unité
 let PTS = [];       // points du trait en cours : [{x, y}]
 const L = () => LEVELS[game.level];
 const tol = () => L().tol * (Mode.easy ? SETTINGS.easyTol : 1);
-const svgEl = () => $('svg', feuilleEl);
+const svgEl = () => $('svg', feuilleEl);   // le dessin (zones, détails, pointillés, traits) ; le crayon est dans svg.haut
+const pileEl = () => $('.pile', feuilleEl);
+// un rond du repère du dessin en élément HTML : boîte de 2h unités (h = rayon + trait), centrée sur left/top (1 unité = 1 % de la feuille)
+const rond = (cls, r, fill, stroke = 'none', sw = 0, h = r + sw) => `<i class="${cls}" style="width:${2 * h}%;height:${2 * h}%;margin:-${h}% 0 0 -${h}%">`
+  + `<svg viewBox="${-h} ${-h} ${2 * h} ${2 * h}"><circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/></svg></i>`;
+// déplacement composé (translate) jusqu'au point p : en % de la largeur de l'élément
+const toward = (n, p) => { const w = parseFloat(n.style.width); return `${p.x * 100 / w}% ${p.y * 100 / w}%`; };
+// boucles sans fin = animations du navigateur (composées sur le GPU, rien à repeindre) ; arrêtées au trait / dessin suivant
+const SINE = 'cubic-bezier(.37, 0, .63, 1)';
+let loops = [], pisteAnim = null;
+function loop(n, frames, o) { const a = n.animate(frames, { iterations: Infinity, ...o }); loops.push(a); return a; }
+function stopLoops() { loops.forEach(a => a.cancel()); loops = []; pisteAnim = null; }
 const part = n => $(`g.${n}`, svgEl());
 function toSvg(px, py) { const s = svgEl(), p = s.createSVGPoint(); p.x = px; p.y = py; return p.matrixTransform(s.getScreenCTM().inverse()); }
 function toScreen(x, y) { const s = svgEl(), p = s.createSVGPoint(); p.x = x; p.y = y; const r = p.matrixTransform(s.getScreenCTM()); return { x: r.x, y: r.y }; }
@@ -134,14 +145,16 @@ function startRound() {
   game.stroke = 0; game.done = 0; game.auto = false; game.color = null; game.active = -1; game.refus = 0;
   const S = SHAPES[game.shape];
   // couches, de bas en haut : zones (fond blanc, coups de crayon découpés, remplissage) | détails | pointillés | traits repassés | repères | crayon
-  feuilleEl.innerHTML = `<svg viewBox="0 0 100 100" xmlns="${NS}"><defs>${S.regions.map((d, i) => `<clipPath id="clip${i}"><path d="${d}"/></clipPath>`).join('')}</defs>
+  // marques (rond vert, piste jaune) et doigt fantôme = éléments HTML animés par le navigateur, entre le dessin et le crayon (FRAMEWORK § 17)
+  stopLoops();
+  feuilleEl.innerHTML = `<div class="pile"><svg viewBox="0 0 100 100" xmlns="${NS}"><defs>${S.regions.map((d, i) => `<clipPath id="clip${i}"><path d="${d}"/></clipPath>`).join('')}</defs>
     <g class="regions">${S.regions.map((d, i) => `<g class="zone" data-i="${i}"><path class="fond" d="${d}" fill="#fff"/>
       <path class="plein" d="${d}" fill="#fff" opacity="0"/><g class="coups" clip-path="url(#clip${i})"></g></g>`).join('')}</g>
     <g class="details" opacity="0">${detailsSVG(S)}</g>
     <g class="guides">${S.strokes.map((d, i) => `<path class="guide" data-i="${i}" d="${d}"/>`).join('')}</g>
     <g class="traces">${S.strokes.map((d, i) => `<path class="trace" data-i="${i}" d="${d}"/>`).join('')}</g>
-    <g class="marks"><circle class="depart" r="4.2" fill="#4ade80" stroke="#fff" stroke-width="1.6"/><circle class="piste" r="1.8" fill="#ffb703"/></g>
-    <g class="crayon-papier">${PENCIL}</g><g class="crayon-main" opacity="0"></g></svg>`;
+    </svg><div class="marques">${rond('depart', 4.2, '#4ade80', '#fff', 1.6)}${rond('piste', 1.8, '#ffb703')}</div>
+    <svg class="haut" viewBox="0 0 100 100" xmlns="${NS}"><g class="crayon-papier">${PENCIL}</g><g class="crayon-main" opacity="0"></g></svg></div>`;
   game.regions = S.regions.map((d, i) => ({ d, path2d: new Path2D(d), samples: [], hit: null, count: 0, color: null, filled: false,
     g: $(`.zone[data-i="${i}"]`, svgEl()) }));
   // points à frotter : grille de 2 unités, chaque point va à la zone du DESSUS (une zone cachée sous une autre n'est pas à colorier)
@@ -152,7 +165,7 @@ function startRound() {
   $$('.trace', svgEl()).forEach(p => { const t = p.getTotalLength(); p.style.strokeDasharray = `0 ${t + 2}`; });
   boiteEl.classList.add('ferme'); drawBox();
   game.phase = 'trace';
-  Scope.run(() => gsap.from(svgEl(), { scale: .85, opacity: 0, duration: .45, ease: 'back.out(2)', transformOrigin: '50% 50%' }));
+  Scope.run(() => gsap.from(pileEl(), { scale: .85, opacity: 0, duration: .45, ease: 'back.out(2)', transformOrigin: '50% 50%' }));
   startStroke();
 }
 
@@ -162,27 +175,32 @@ function startStroke() {
   PTS = []; for (let l = 0; l <= len; l += STEP) { const p = g.getPointAtLength(l); PTS.push({ x: p.x, y: p.y }); }
   const end = g.getPointAtLength(len); PTS.push({ x: end.x, y: end.y });
   game.done = 0;
-  const dep = $('.depart', svgEl()), pen = $('.crayon-papier', svgEl());
-  gsap.set(dep, { attr: { cx: PTS[0].x, cy: PTS[0].y }, opacity: 1 });
+  const dep = $('.depart', feuilleEl), pen = $('.crayon-papier', feuilleEl);
+  stopLoops();
+  dep.style.left = PTS[0].x + '%'; dep.style.top = PTS[0].y + '%';
+  gsap.set(dep, { opacity: 1 });
   Scope.run(() => {
-    gsap.fromTo(dep, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .35, ease: 'back.out(3)' });
-    gsap.to(dep, { scale: 1.35, duration: .6, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: .35, transformOrigin: '50% 50%' });
+    gsap.fromTo(dep, { scale: 0 }, { scale: 1, duration: .35, ease: 'back.out(3)' });
     gsap.to(pen, { x: PTS[0].x, y: PTS[0].y, duration: game.stroke ? .5 : 0, ease: 'power2.inOut' });
-    // la petite piste jaune court devant le crayon : elle montre dans quel sens aller
-    const run = { t: 0 }, piste = $('.piste', svgEl());
-    gsap.to(run, { t: 1, duration: .9, repeat: -1, ease: 'none', onUpdate: () => {
-      const i = Math.min(PTS.length - 1, game.done + Math.round(run.t * 14 / STEP));
-      gsap.set(piste, { attr: { cx: PTS[i].x, cy: PTS[i].y }, opacity: 1 - run.t });
-    } });
   });
+  // le rond vert respire ; la petite piste jaune court devant le crayon : elle montre dans quel sens aller
+  loop(dep.firstElementChild, { scale: [1, 1.35] }, { duration: 600, delay: 350, direction: 'alternate', easing: SINE });
+  pisteAnim = loop($('.piste', feuilleEl), pisteFrames(), { duration: 900, easing: 'linear' });
   armHelp();
+}
+// la piste : 14 unités devant le crayon, en s'effaçant
+function pisteFrames() {
+  const n = Math.round(14 / STEP), f = [], piste = $('.piste', feuilleEl);
+  for (let k = 0; k <= n; k++) { const p = PTS[Math.min(PTS.length - 1, game.done + k)]; f.push({ translate: toward(piste, p), opacity: 1 - k / n }); }
+  return f;
 }
 function showProgress() {
   const p = PTS[game.done], t = $(`.trace[data-i="${game.stroke}"]`, svgEl());
   if (!t || !p) return;
   t.style.strokeDasharray = `${game.done * STEP} ${PTS.length * STEP + 2}`; t.classList.toggle('on', game.done > 0);
-  if (game.done > 0) { const dep = $('.depart', svgEl()); if (+gsap.getProperty(dep, 'opacity') === 1) Scope.run(() => gsap.to(dep, { opacity: 0, duration: .25 })); }
-  gsap.set($('.crayon-papier', svgEl()), { x: p.x, y: p.y });
+  if (pisteAnim) pisteAnim.effect.setKeyframes(pisteFrames());
+  if (game.done > 0) { const dep = $('.depart', feuilleEl); if (+gsap.getProperty(dep, 'opacity') === 1) Scope.run(() => gsap.to(dep, { opacity: 0, duration: .25 })); }
+  gsap.set($('.crayon-papier', feuilleEl), { x: p.x, y: p.y });
 }
 // le doigt est en p (repère du dessin) : le crayon avance jusqu'au point du pointillé le plus proche, un peu plus loin seulement
 function follow(p) {
@@ -218,13 +236,12 @@ function startColoring() {
   game.phase = 'colorie'; clearHelp();
   const svg = svgEl();
   Scope.run(() => {
-    gsap.killTweensOf([$('.depart', svg), $('.piste', svg)]);
-    gsap.to($('.marks', svg), { opacity: 0, duration: .25 });
-    gsap.to($('.crayon-papier', svg), { opacity: 0, scale: .4, duration: .4, transformOrigin: '0 0' });
+    gsap.to($('.marques', feuilleEl), { opacity: 0, duration: .25, onComplete: stopLoops });
+    gsap.to($('.crayon-papier', feuilleEl), { opacity: 0, scale: .4, duration: .4, transformOrigin: '0 0' });
     // le dessin prend vie : il saute, ses détails apparaissent
     gsap.timeline()
-      .to(svg, { scale: 1.06, duration: .2, transformOrigin: '50% 60%' })
-      .to(svg, { scale: 1, duration: .45, ease: 'elastic.out(1, .4)' })
+      .to(pileEl(), { scale: 1.06, duration: .2, transformOrigin: '50% 60%' })
+      .to(pileEl(), { scale: 1, duration: .45, ease: 'elastic.out(1, .4)' })
       .fromTo($('.details', svg), { opacity: 0 }, { opacity: 1, duration: .4 }, .1);
   });
   boiteEl.classList.remove('ferme');
@@ -310,7 +327,7 @@ function tapFill(p) {
 }
 
 /* ====== Le crayon de couleur dans la main : il quitte la boîte, sa pointe suit le doigt, toujours incliné pareil (il ne se secoue pas, Alban 29/11) ====== */
-const handEl = () => $('.crayon-main', svgEl());
+const handEl = () => $('.crayon-main', feuilleEl);
 function handIn(p) {
   const g = handEl(); if (!g || !game.color) return;
   // CRAYON : pointe en (20,4) de son repère 40×100, corps vers le bas ; ici pointe en (0,0), corps vers le haut à droite
@@ -335,7 +352,7 @@ function touchDown(p) {
 function finish() {
   game.phase = 'fete'; clearHelp(); game.active = -1; handOut();
   boiteEl.classList.add('ferme');
-  const svg = svgEl();
+  const svg = pileEl();
   party(); sound('ding');
   Scope.run(() => gsap.timeline()
     .to(svg, { keyframes: { rotation: [0, -4, 4, -2, 0], scale: [1, 1.08, 1.08, 1.04, 1] }, duration: 1, transformOrigin: '50% 60%' }));
@@ -393,7 +410,7 @@ Draggable.create('#proxy', {
   },
   onClick() {
     const p = fingerOf(this);
-    if (game.phase === 'trace') { if (Mode.easy) autoTrace(); else if (game.done === 0) bump($('.crayon-papier', svgEl())); }
+    if (game.phase === 'trace') { if (Mode.easy) autoTrace(); else if (game.done === 0) bump($('.crayon-papier', feuilleEl)); }
     else if (game.phase === 'colorie' && Mode.easy) tapFill(p);
   },
   // au lâcher, le crayon retourne dans la boîte ; une tape en mode facile le repose sur la zone (onClick vient après)
@@ -410,9 +427,9 @@ if (aide.button) $('.bar .kit').after(aide.button);
 let helpCalls = [], ghostTween = null;
 function clearHelp() {
   helpCalls.forEach(c => c.kill()); helpCalls = [];
-  if (ghostTween) { ghostTween.kill(); ghostTween = null; }
+  if (ghostTween) { ghostTween.cancel(); ghostTween = null; }
   boiteEl.classList.remove('aide');
-  const g = svgEl() && $('.fantome', svgEl()); if (g) g.remove();
+  const g = $('.fantome', feuilleEl); if (g) g.remove();
   aide.stop();
 }
 function armHelp() {
@@ -420,7 +437,7 @@ function armHelp() {
   if (game.phase === 'trace' || game.phase === 'colorie') aide.arm();
 }
 function showHelp() {
-  if (game.phase === 'trace') { if (!ghostTween) { bump($('.crayon-papier', svgEl())); ghost(); } showMe(); }
+  if (game.phase === 'trace') { if (!ghostTween) { bump($('.crayon-papier', feuilleEl)); ghost(); } showMe(); }
   else if (game.phase === 'colorie') {
     if (!game.color) { boiteEl.classList.add('aide'); bump(boiteEl); showMe(); }
     else { pulseEmpty(); showMe(); helpCalls.push(gsap.delayedCall(2.5, showHelp)); }   // la zone vide se rallume jusqu'au prochain geste
@@ -434,7 +451,7 @@ function svgPt(p) {
 function showMe() {
   if (!window.TheaKit || !TheaKit.show || TheaKit.showing()) return;
   if (game.phase === 'trace') {
-    const pen = $('.crayon-papier', svgEl()), to = Math.min(PTS.length - 1, game.done + Math.round(26 / STEP));
+    const pen = $('.crayon-papier', feuilleEl), to = Math.min(PTS.length - 1, game.done + Math.round(26 / STEP));
     return TheaKit.show({ on: [pen, () => svgPt(PTS[to])], from: () => svgPt(PTS[game.done]), to: () => svgPt(PTS[to]), pad: 1.5 });
   }
   if (!game.color) return TheaKit.show({ on: [boiteEl], tap: boiteEl, pad: 1 });
@@ -443,12 +460,16 @@ function showMe() {
   TheaKit.show({ on: [r.g], from: at(.3), to: at(.7), pad: 1.5 });
 }
 // un doigt fantôme repasse le bout de trait suivant, en boucle
+// (animation du navigateur : 1,3 s en power1.inOut le long du trait, puis 0,5 s d'arrêt au bout)
 function ghost() {
-  const svg = svgEl(), g = svgNode('circle', { class: 'fantome', r: 5, fill: '#ffffff', stroke: '#ffb703', 'stroke-width': 1.4, opacity: .85 });
-  svg.appendChild(g);
-  const from = game.done, to = Math.min(PTS.length - 1, from + Math.round(26 / STEP)), o = { i: from };
-  ghostTween = gsap.to(o, { i: to, duration: 1.3, repeat: -1, repeatDelay: .5, ease: 'power1.inOut',
-    onUpdate: () => { const p = PTS[Math.round(o.i)]; if (p) gsap.set(g, { attr: { cx: p.x, cy: p.y } }); } });
+  pileEl().insertAdjacentHTML('beforeend', rond('fantome', 5, '#ffffff', '#ffb703', 1.4)); const g = $('.fantome', feuilleEl);
+  const from = game.done, to = Math.min(PTS.length - 1, from + Math.round(26 / STEP)), n = 32, f = [];
+  for (let k = 0; k <= n; k++) {
+    const t = k / n, e = t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2, p = PTS[Math.round(from + (to - from) * e)];
+    f.push({ offset: t * 1.3 / 1.8, translate: toward(g, p) });
+  }
+  f.push({ offset: 1, translate: f[n].translate });
+  ghostTween = g.animate(f, { duration: 1800, iterations: Infinity });
 }
 function pulseEmpty() {
   const r = game.regions.find(z => !z.filled); if (!r) return;

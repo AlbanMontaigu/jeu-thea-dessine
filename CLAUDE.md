@@ -10,6 +10,7 @@ https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison,
 - `style.css` : bande du haut (kit, niveaux, 🐣, frigo), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`), frigo.
 - `sounds/` : bruitages copiés du véto (pop, ding, non, scratch = crayon, clic, tampon = aimant). Aucune voix.
 - `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), howler (2.2.4), confetti (1.9.4). Jamais ouvert.
+- `tools/perf-scenario.js` : scénario de `perf-check` (maison : repos, repasser, colorier, aide, fête).
 - `sw.js` : hors ligne. `VERSION` écrite par `python3 ../jeux-thea/tools/build.py .` ; un nouveau fichier va dans `FILES`.
 - `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
 
@@ -23,6 +24,7 @@ https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison,
 ## Règles du moteur
 
 - Tout ce qu'un dessin lance vit dans sa portée (`Scope`) et s'arrête au dessin suivant. Attente : `later(s, fn)`, jamais `setTimeout`.
+- **Feuille = pile de 3 couches** (`.pile`, `pileEl()`) : `svg` du dessin (`svgEl()` : zones, détails, pointillés, traits) | `.marques` HTML (rond vert, piste jaune) et `.fantome` | `svg.haut` (crayon à papier, crayon dans la main). Même repère 0–100 (1 unité = 1 % de la feuille, `rond()`, `toward()`). Les boucles sans fin (rond qui respire, piste, doigt fantôme) sont des **animations du navigateur** (`loop()`, `stopLoops()`, `el.animate`) sur ces éléments HTML : composées, 0 tuile repeinte au repos (FRAMEWORK § 17). Jamais de `repeat: -1` GSAP sur un nœud du SVG. Mesure : `node ../jeux-thea/tools/perf-check.js . 2>&1 | tail -30` (scénario `tools/perf-scenario.js`).
 - **`revert()` rejoue les `onUpdate`** des tweens terminés : tout `onUpdate` qui lit l'état du dessin (`PTS`, trait en cours) doit se garder (`autoTrace`, `ghost`) — sinon erreur au changement de dessin.
 - Le crayon à papier se prend **par n'importe quel bout** (`grabOffset` : appui à moins de 7 unités de son axe, de la pointe à la gomme) : l'écart doigt → pointe est gardé pendant le geste, et c'est la pointe qui suit le pointillé (`tipOf`). Appui ailleurs : écart nul, le doigt lui-même doit suivre le trait. `PENCIL_DIR` = même angle que `PENCIL` (art.js).
 - Repasser : `follow` cherche le point le plus proche entre `done` et `done + lookAhead` (28 unités) ; il avance s'il est à moins de `tol` (11 / 9 / 7,5 selon le niveau, × 1,6 en mode facile). Jamais en arrière, jamais de raccourci à travers un rond.

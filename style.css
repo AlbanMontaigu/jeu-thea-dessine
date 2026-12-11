@@ -43,6 +43,12 @@ body { --crayon: 13vmin; }
 .feuille { position: relative; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); background: #fffdf8; border-radius: 3vmin;
   box-shadow: 0 1vmin 0 rgba(0, 0, 0, .08), 0 0 0 .4vmin #f0e2c8; }
 .feuille svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* la pile : dessin (svg) | marques et doigt fantôme (HTML, animés par le navigateur : rien à repeindre, FRAMEWORK § 17) | crayon (svg.haut) */
+.pile { position: relative; width: 100%; height: 100%; }
+.pile > .haut, .marques { position: absolute; inset: 0; pointer-events: none; }
+.marques > i, .pile > .fantome { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.pile > .fantome { opacity: .85; }
+.depart > svg { will-change: scale; } /* il respire : rastérisé une fois, pas à chaque échelle (mesuré) */
 .proxy { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
 .guide { fill: none; stroke: #8f9aa6; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0 5.2; }
 .trace { visibility: hidden; fill: none; stroke: #3b2f2f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
