@@ -1,6 +1,6 @@
 # Trace et colorie
 
-Jeu pour Théa (3 ans, tablette) : https://dessine.montaigu.org (derrière Cloudflare Access `*.montaigu.org`). Accès depuis https://thea.montaigu.org.
+Jeu pour Théa (3 ans, tablette) : https://thea.montaigu.org/dessine/ (derrière Cloudflare Access `*.montaigu.org`). Accès depuis https://thea.montaigu.org.
 
 ## Le jeu
 
