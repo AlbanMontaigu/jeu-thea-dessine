@@ -429,7 +429,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 
 try { localStorage.removeItem('dessine.frigo') } catch (e) {} // ancienne galerie des dessins finis, retirée
 try { localStorage.removeItem('thea-dessine-facile') } catch (e) {} // ancien mode facile 🐣, retiré
-if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
+if (window.TheaKit) TheaKit.dock($('.bar .kit'));
 window.addEventListener('hashchange', () => { readHash(); drawLevels(); startRound(); });
 readHash(); drawLevels();
 startRound();
