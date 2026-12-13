@@ -32,7 +32,7 @@ module.exports = {
       } } },
     { name: 'aide', ms: 4000, run: async (page, h) => { await h.tapEl('.tk-help'); } },
     { name: 'fete', ms: 4500, run: async (page, h) => {
-      // dernière zone remplie d'un coup : la fête et le frigo
+      // dernière zone remplie d'un coup : la fête, puis un autre dessin
       await h.eval(() => { const i = game.regions.findIndex(r => !r.filled); if (i >= 0) { game.color = game.color || CRAYONS[0].id; game.regions.forEach((r, k) => { if (!r.filled) fillRegion(k); }); } });
     } },
   ],

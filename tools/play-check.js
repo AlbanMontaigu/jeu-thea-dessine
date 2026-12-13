@@ -4,10 +4,11 @@
 //  - colorier : sans crayon choisi, rien ne se colorie (la boîte gigote) ; un coup de crayon commencé dans une zone et
 //    poussé dehors ne colorie QUE cette zone (pas de débordement, coups découpés) ; le crayon choisi sort de la boîte et suit
 //    le doigt pendant qu'on frotte, puis y retourne ; frotter chaque zone → elle se remplit
-//    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, le dessin va sur le frigo, un autre arrive ;
+//    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, un autre dessin arrive ;
 //  - mode facile (sur le premier dessin testé) : une tape trace le trait, une tape remplit la zone ;
 //  - pastilles de niveau (gardées) ; mise en page à toutes les tailles : bande, feuille, boîte ne se chevauchent pas,
-//    crayons ≥ 12 vmin, dans l'écran et dans la boîte, boutons dans la bande (👆 ≥ 12 vmin) ; le frigo s'ouvre et se referme ;
+//    crayons ≥ 12 vmin, dans l'écran et dans la boîte, boutons dans la bande (👆 ≥ 12 vmin) ;
+//    l'ancienne galerie (dessine.frigo) est effacée au chargement ;
 //  - aide : rien ne vient seul, après 8 s seul le bouton 👆 bouge ; une tape dessus = doigt fantôme / boîte qui s'allume.
 // node tools/play-check.js [--only coeur,fleur] [--size 1280x800,...] [--layout] (mise en page seule)
 // Les parties se jouent à la première taille ; la mise en page à toutes. Dernière ligne : VERDICT: OK|FAIL.
@@ -41,7 +42,7 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => { gsap.globalTimeline.timeScale(20); try { localStorage.clear(); } catch (e) {} });
     const fail = msg => { bad++; console.log(`  ✗ ${w}x${h} ${msg}`); };
     const S = () => page.evaluate(() => ({ phase: game.phase, round: game.round, shape: game.shape, stroke: game.stroke, done: game.done, level: game.level,
-      refus: game.refus, frigo: game.frigo.length, color: game.color,
+      refus: game.refus, color: game.color,
       regions: game.regions.map(r => ({ count: r.count, filled: r.filled, color: r.colorNow, coups: r.g.querySelectorAll('.coup').length })) }));
     const waitFor = (fn, arg, t = 8000) => page.waitForFunction(fn, arg, { timeout: t }).then(() => true).catch(() => false);
     const go = async h => { await page.evaluate(hh => { location.hash = hh; }, `${h}&r=${Math.random()}`); return waitFor(() => game.phase === 'trace' && PTS.length > 0); };
@@ -65,7 +66,7 @@ const server = http.createServer((req, res) => {
         await page.evaluate(e => Mode.set(e), false);
         if (!await go(`d=${id}`)) { fail(`${id} : le dessin n'arrive pas`); continue; }
         let s = await S(); if (s.shape !== id) { fail(`${id} : dessin ${s.shape} au lieu de ${id}`); continue; }
-        const round = s.round, frigo0 = s.frigo;
+        const round = s.round;
         // doigt loin du trait : rien n'avance
         const far = await page.evaluate(() => { const out = [];
           for (let y = 2; y < 99; y += 4) for (let x = 2; x < 99; x += 4) if (PTS.every(p => Math.hypot(p.x - x, p.y - y) > 20)) out.push([x, y]);
@@ -124,7 +125,6 @@ const server = http.createServer((req, res) => {
         }
         if (easy) await page.evaluate(() => Mode.set(false));
         if (!await waitFor(r => game.round > r && game.phase === 'trace', round, 8000)) fail(`${id} : pas de fête / dessin suivant`);
-        s = await S(); if (s.frigo !== frigo0 + 1) fail(`${id} : frigo à ${s.frigo} dessins (attendu ${frigo0 + 1})`);
         played++;
       }
       // mode facile : une tape trace tout seul (vérifié sur le premier dessin, ci-dessus, pour le remplissage)
@@ -177,7 +177,7 @@ const server = http.createServer((req, res) => {
           cr.slice(i + 1).forEach(d => { if (inter(r, R(d))) out.push(`crayons ${c.dataset.c} ∩ ${d.dataset.c}`); }); });
         document.querySelectorAll('.tk-help').forEach(e => e.style.animation = 'none');   // dandinement du bouton d'aide : mesurer au repos
         const hb = document.querySelector('.bar .tk-help'); if (!hb || Math.min(R(hb).width, R(hb).height) < 12 * vmin - 1) out.push('bouton 👆 absent ou < 12 vmin');
-        const btns = [...document.querySelectorAll('.bar .tk-btn, .bar .niveau, #easy-btn, #frigo-btn')];
+        const btns = [...document.querySelectorAll('.bar .tk-btn, .bar .niveau, #easy-btn')];
         btns.forEach((n, i) => { const r = R(n); if (!inside(r, bar)) out.push(`bouton ${n.className || n.id} hors de la bande`);
           btns.slice(i + 1).forEach(m => { if (inter(r, R(m))) out.push(`boutons ${n.className} ∩ ${m.className}`); }); });
         // le dessin et le crayon à papier restent sur la feuille
@@ -186,11 +186,10 @@ const server = http.createServer((req, res) => {
       });
       out.forEach(m => fail(`mise en page (${phase}) : ${m}`));
     }
-    // le frigo s'ouvre et se referme
-    await page.click('#frigo-btn');
-    if (!await page.evaluate(() => !document.querySelector('#frigo').classList.contains('hidden'))) fail('le frigo ne s\'ouvre pas');
-    await page.mouse.click(5, h - 5);
-    if (!await page.evaluate(() => document.querySelector('#frigo').classList.contains('hidden'))) fail('le frigo ne se referme pas');
+    // l'ancienne galerie des dessins finis est effacée au chargement
+    await page.evaluate(() => localStorage.setItem('dessine.frigo', '[]'));
+    await page.reload(); await page.waitForFunction(() => typeof game !== 'undefined' && game.phase === 'trace', null, { timeout: 8000 }).catch(() => {});
+    if (await page.evaluate(() => localStorage.getItem('dessine.frigo') !== null)) fail('dessine.frigo pas effacé au chargement');
     errs.forEach(e => fail(`erreur JS : ${e}`));
     await page.close();
   }

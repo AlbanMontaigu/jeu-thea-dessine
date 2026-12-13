@@ -4,11 +4,11 @@
       Trait fini → le suivant ; tous finis → le dessin s'anime (yeux, ficelle, fenêtres…).
    2. Colorier : elle choisit un crayon dans la boîte, frotte une zone. Le coloriage reste DANS la zone où le doigt
       s'est posé (clipPath) : impossible de déborder. Assez frotté → la zone se remplit d'un coup, bien propre.
-      Une zone déjà coloriée peut changer de couleur. Toutes coloriées → fête, le dessin va sur le frigo, un autre arrive.
+      Une zone déjà coloriée peut changer de couleur. Toutes coloriées → fête, un autre dessin arrive.
    Mode facile (🐣, 2 tapes) : tolérance plus large, une tape trace le trait toute seule et remplit la zone.
    Pas d'échec : sans crayon choisi, la boîte gigote ; hors du dessin, rien.
    Pile (docs/FRAMEWORK.md § 2, 6) : GSAP (Draggable, timelines, delayedCall), Howler, canvas-confetti. */
-gsap.registerPlugin(Draggable, MotionPathPlugin);
+gsap.registerPlugin(Draggable);
 gsap.defaults({ overwrite: 'auto' });
 
 /* ====== Raccourcis ====== */
@@ -17,15 +17,14 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-const centerOf = node => { const r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 const VM = () => Math.min(innerWidth, innerHeight) / 100;
 const vm = n => n * VM();
 const NS = 'http://www.w3.org/2000/svg';
 const svgNode = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* navigation privée : pas gardé */ } } };
-const fx = $('#fx'), feuilleEl = $('#feuille'), boiteEl = $('#boite'), frigoBtn = $('#frigo-btn'), frigoEl = $('#frigo'),
-  niveauxEl = $('.niveaux'), easyBtn = $('#easy-btn'), dernierEl = $('#dernier');
+const fx = $('#fx'), feuilleEl = $('#feuille'), boiteEl = $('#boite'),
+  niveauxEl = $('.niveaux'), easyBtn = $('#easy-btn');
 
 /* ====== Portée d'un dessin (gsap.context, FRAMEWORK § 6.8) ====== */
 const Scope = {
@@ -59,19 +58,6 @@ function party() {
     colors: ['#ff5c93', '#ffd23f', '#2ec4b6', '#8e6bff', '#ff9f1c', '#6ad35a', '#4fb8ee'] };
   confetti({ ...opts, angle: 60, origin: { x: 0, y: .8 } });
   confetti({ ...opts, angle: 120, origin: { x: 1, y: .8 } });
-}
-/* Fait voler un dessin en arc. .then(fn) : fn à l'arrivée, jamais si le dessin a changé. */
-function fly(html, from, to, { size = 16, dur = .7, endScale = 1 } = {}) {
-  const f = el('div', 'flyer', html); fx.appendChild(f);
-  f.style.width = f.style.height = size + 'vmin';
-  const arrive = [];
-  Scope.run(() => {
-    gsap.set(f, { x: from.x, y: from.y, xPercent: -50, yPercent: -50 });
-    gsap.timeline({ onComplete: () => { f.remove(); arrive.forEach(fn => fn()); } })
-      .to(f, { duration: dur, ease: 'power1.inOut', motionPath: { path: [{ x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - vm(10) }, to], curviness: 1 } }, 0)
-      .to(f, { duration: dur, scale: endScale, rotation: 8 }, 0);
-  });
-  return { then(fn) { arrive.push(Scope.bind(fn)); } };
 }
 
 /* ====== Sons (bruitages seulement, le jeu se comprend sans) ====== */
@@ -107,7 +93,6 @@ const game = {
   active: -1,       // zone qu'on est en train de frotter
   last: null,       // dernier point du doigt (repère du dessin)
   round: 0, lastShape: null, forced: null,
-  frigo: [],        // [{ s, c:[couleurs] }] gardés sur la tablette
   refus: 0,         // gestes sans effet (pour les tests)
 };
 const STEP = .5;    // les traits sont échantillonnés tous les 0,5 unité
@@ -348,7 +333,7 @@ function touchDown(p) {
   handIn(p); if (handEl()) later(.45, handOut);
 }
 
-/* ====== Fête, puis le dessin va sur le frigo ====== */
+/* ====== Fête, puis un autre dessin ====== */
 function finish() {
   game.phase = 'fete'; clearHelp(); game.active = -1; handOut();
   boiteEl.classList.add('ferme');
@@ -356,32 +341,8 @@ function finish() {
   party(); sound('ding');
   Scope.run(() => gsap.timeline()
     .to(svg, { keyframes: { rotation: [0, -4, 4, -2, 0], scale: [1, 1.08, 1.08, 1.04, 1] }, duration: 1, transformOrigin: '50% 60%' }));
-  const item = { s: game.shape, c: game.regions.map(r => colorOf(r.color)) };
-  game.frigo.push(item); game.frigo = game.frigo.slice(-SETTINGS.frigoMax);
-  store.set('dessine.frigo', JSON.stringify(game.frigo));
-  later(1.4, () => {
-    const from = centerOf(feuilleEl), size = feuilleEl.getBoundingClientRect().width / VM();
-    Scope.run(() => gsap.to(svg, { opacity: 0, duration: .2 }));
-    fly(drawingSVG(item.s, item.c), from, centerOf(frigoBtn), { size, endScale: 7 / size, dur: .8 })
-      .then(() => { sound('tampon'); drawFrigoBtn(); Scope.run(() => gsap.fromTo(frigoBtn, { scale: 1.25 }, { scale: 1, duration: .4, ease: 'back.out(3)' })); later(.6, startRound); });
-  });
+  later(1.8, () => { Scope.run(() => gsap.to(svg, { opacity: 0, duration: .3 })); later(.6, startRound); });
 }
-function drawFrigoBtn() {
-  const last = game.frigo[game.frigo.length - 1];
-  dernierEl.innerHTML = last ? drawingSVG(last.s, last.c) : '';
-}
-const AIMANTS = ['#ef4444', '#facc15', '#4ade80', '#60a5fa', '#a78bfa', '#fb923c'];
-function openFrigo() {
-  if (game.phase === 'fete') return bump(frigoBtn);
-  const d = $('.dessins', frigoEl);
-  const items = game.frigo.slice().reverse().map((it, i) => { const n = el('div', 'dessin', drawingSVG(it.s, it.c)); n.style.setProperty('--aimant', AIMANTS[i % AIMANTS.length]); return n; });
-  while (items.length < 4) items.push(el('div', 'dessin vide'));
-  d.replaceChildren(...items);
-  frigoEl.classList.remove('hidden'); sound('pop');
-  gsap.from($('.porte', frigoEl), { scale: .8, opacity: 0, duration: .3, ease: 'back.out(2)' });
-}
-frigoBtn.onclick = openFrigo;
-frigoEl.onclick = () => frigoEl.classList.add('hidden');
 
 /* ====== Le doigt sur la feuille (Draggable : un témoin invisible, déclenché par toute la feuille) ====== */
 const fingerOf = d => toSvg(d.pointerX - scrollX, d.pointerY - scrollY);
@@ -505,9 +466,8 @@ document.addEventListener('pointerdown', keepAwake);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-$('.frigo-btn .icone').innerHTML = FRIGO;
-try { game.frigo = JSON.parse(store.get('dessine.frigo') || '[]').filter(it => SHAPES[it.s]); } catch (e) { game.frigo = []; }
-drawFrigoBtn(); Mode.set(Mode.easy);
+try { localStorage.removeItem('dessine.frigo') } catch (e) {} // ancienne galerie des dessins finis, retirée
+Mode.set(Mode.easy);
 if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
 window.addEventListener('hashchange', () => { readHash(); drawLevels(); startRound(); });
 readHash(); drawLevels();

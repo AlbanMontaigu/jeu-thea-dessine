@@ -1,15 +1,15 @@
 # Trace et colorie
 
-https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison, escargot, fusée…) : Théa repasse le trait au doigt, le crayon à papier part du rond vert et reste collé au pointillé (il n'avance que si le doigt le suit). Trait fini → le dessin prend vie (yeux, fenêtres…). Puis elle choisit un crayon de couleur dans la boîte et frotte chaque zone : **impossible de déborder** (le coup de crayon reste dans la zone où le doigt s'est posé), assez frotté → la zone se remplit proprement. Tout colorié → fête, le dessin va sur le frigo. Règles, contenu, état : `README.md`.
+https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison, escargot, fusée…) : Théa repasse le trait au doigt, le crayon à papier part du rond vert et reste collé au pointillé (il n'avance que si le doigt le suit). Trait fini → le dessin prend vie (yeux, fenêtres…). Puis elle choisit un crayon de couleur dans la boîte et frotte chaque zone : **impossible de déborder** (le coup de crayon reste dans la zone où le doigt s'est posé), assez frotté → la zone se remplit proprement. Tout colorié → fête, puis un autre dessin. Règles, contenu, état : `README.md`.
 
 ## Fichiers (où chercher)
 
-- `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête et frigo (`finish`, `drawFrigoBtn`, `openFrigo`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide sur le bouton 👆 du kit (`aide`, `armHelp`, `showHelp`, `ghost`, `pulseEmpty` ; `SETTINGS.aideS`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `fly`, `bump`, `sparkle`, `party`.
+- `game.js` : **moteur** — état (`game` : `phase` trace | colorie | fete, `stroke`/`done` sur `PTS`, `regions`, `color`, `active`), dessin (`chooseShape`, `startRound` : couches SVG + points à frotter par zone), repasser (`startStroke`, `follow`, `showProgress`, `autoTrace`, `finishStroke`), colorier (`startColoring`, `drawBox`, `chooseColor`, `rubStart` / `rubMove` / `cover`, `fillRegion`, `tapFill`), fête (`finish`), le doigt (`Draggable` sur `#proxy`, déclenché par toute la feuille), aide sur le bouton 👆 du kit (`aide`, `armHelp`, `showHelp`, `ghost`, `pulseEmpty` ; `SETTINGS.aideS`), niveaux (`drawLevels`, `dessine.niveau`), mode facile (`Mode`, 🐣, `thea-dessine-facile`). Briques GSAP : `Scope`, `later`, `bump`, `sparkle`, `party`. L'ancienne clé `dessine.frigo` est effacée au chargement.
 - `content.js` : **contenu** — `SHAPES` (37 dessins : 13 / 14 / 10 par niveau, contrat ci-dessous), générateurs `circleD` / `starD` / `petalsD`, `CRAYONS` (8), `LEVELS` (tolérance, rayon du crayon, part à frotter), `SETTINGS`.
-- `art.js` : **dessins** SVG — `DETAILS` (yeux, ficelle, fenêtres… ajoutés quand le trait est fini), `drawingSVG(id, couleurs)` (frigo, icône), `PENCIL`, `CRAYON(c)`, `FRIGO`, `STAR`.
-- `style.css` : bande du haut (kit, niveaux, 🐣, frigo), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`), frigo.
-- `sounds/` : bruitages copiés du véto (pop, ding, non, scratch = crayon, clic, tampon = aimant). Aucune voix.
-- `vendor/` : gsap, Draggable, MotionPathPlugin (3.15.1), howler (2.2.4), confetti (1.9.4). Jamais ouvert.
+- `art.js` : **dessins** SVG — `DETAILS` (yeux, ficelle, fenêtres… ajoutés quand le trait est fini), `drawingSVG(id, couleurs)` (icône, planche), `PENCIL`, `CRAYON(c)`, `STAR`.
+- `style.css` : bande du haut (kit, niveaux, 🐣), l'atelier (paysage : feuille | boîte ; portrait : feuille, boîte en bas), pointillés (`.guide`), trait repassé (`.trace`).
+- `sounds/` : bruitages copiés du véto (pop, ding, non, scratch = crayon, clic). Aucune voix.
+- `vendor/` : gsap, Draggable (3.15.1), howler (2.2.4), confetti (1.9.4). Jamais ouvert.
 - `tools/perf-scenario.js` : scénario de `perf-check` (maison : repos, repasser, colorier, aide, fête).
 - `sw.js` : hors ligne. `VERSION` écrite par `python3 ../jeux-thea/tools/build.py .` ; un nouveau fichier va dans `FILES`.
 - `thea-kit.js` : copie du kit commun, ne pas modifier ici (FRAMEWORK § 9).
@@ -34,7 +34,7 @@ https://dessine.montaigu.org — un dessin en pointillés (soleil, lune, maison,
 
 ## Tester (obligatoire avant mise en ligne)
 
-- `node tools/play-check.js --only coeur,fleur --size 1280x800 2>&1 | tail -20` pendant le dev ; `--layout` = mise en page seule (6 tailles). Sans filtre = suite complète (gros changement seulement, ~10 min). Il vérifie : doigt loin du trait sans effet, chaque trait suivi jusqu'au bout, pas de coloriage sans crayon (la boîte gigote), **pas de débordement** (coup commencé dans une zone et poussé dans une autre), chaque zone remplie de la couleur choisie, recoloriage, fête + frigo + dessin suivant, mode facile (tape = trace / remplit), pastilles de niveau, mise en page (bande, feuille, boîte, crayons ≥ 12 vmin) en repassage et en coloriage sur 6 tailles, frigo.
+- `node tools/play-check.js --only coeur,fleur --size 1280x800 2>&1 | tail -20` pendant le dev ; `--layout` = mise en page seule (6 tailles). Sans filtre = suite complète (gros changement seulement, ~10 min). Il vérifie : doigt loin du trait sans effet, chaque trait suivi jusqu'au bout, pas de coloriage sans crayon (la boîte gigote), **pas de débordement** (coup commencé dans une zone et poussé dans une autre), chaque zone remplie de la couleur choisie, recoloriage, fête + dessin suivant, mode facile (tape = trace / remplit), pastilles de niveau, mise en page (bande, feuille, boîte, crayons ≥ 12 vmin) en repassage et en coloriage sur 6 tailles, frigo.
 - `node tools/shot.js [--only id]` : `/tmp/dessine-shots/planche.png` (tous les dessins coloriés) + captures du jeu (paysage, portrait, téléphone).
 - `node tools/make-icons.js` : icônes depuis les dessins.
 

@@ -1,10 +1,10 @@
 /* Mode hors ligne : garde tous les fichiers du jeu en cache.
    VERSION suit le numéro de build : écrite par jeux-thea/tools/build.py, jamais à la main. */
-const VERSION = 'dessine-20261211-0251-e2fb68';
+const VERSION = 'dessine-20261213-1231-c753f0';
 const FILES = [
   './', './index.html', './style.css', './content.js', './art.js', './game.js', './thea-kit.js',
-  './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/MotionPathPlugin.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
-  './sounds/pop.wav', './sounds/ding.wav', './sounds/non.wav', './sounds/scratch.wav', './sounds/clic.wav', './sounds/tampon.wav',
+  './vendor/gsap.min.js', './vendor/Draggable.min.js', './vendor/howler.core.min.js', './vendor/confetti.browser.js',
+  './sounds/pop.wav', './sounds/ding.wav', './sounds/non.wav', './sounds/scratch.wav', './sounds/clic.wav',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

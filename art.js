@@ -78,7 +78,7 @@ const DETAILS = {
 };
 const detailsSVG = shape => shape.details.map(k => DETAILS[k]()).join('');
 
-/* Un dessin fini (frigo, icône) : zones remplies (blanc si pas coloriée), contours, détails. */
+/* Un dessin fini (icône, planche) : zones remplies (blanc si pas coloriée), contours, détails. */
 function drawingSVG(id, colors = []) {
   const S = SHAPES[id];
   return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">` +
@@ -99,14 +99,6 @@ const CRAYON = c => `<svg viewBox="0 0 40 100" xmlns="http://www.w3.org/2000/svg
   <path d="M10 30 L20 4 L30 30 Z" fill="#f2c79b"/><path d="M16.2 14 L20 4 L23.8 14 Z" fill="${c}"/>
   <rect x="10" y="30" width="20" height="64" rx="3" fill="${c}"/>
   <rect x="10" y="44" width="20" height="30" fill="#ffffff55"/><rect x="13" y="32" width="4" height="60" rx="2" fill="#ffffff44"/>
-</svg>`;
-
-/* Le frigo (bouton de la galerie) avec un aimant. */
-const FRIGO = `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
-  <rect x="6" y="2" width="48" height="76" rx="7" fill="#e8f1f8" stroke="#9fb3c4" stroke-width="2.5"/>
-  <line x1="6" y1="28" x2="54" y2="28" stroke="#9fb3c4" stroke-width="2.5"/>
-  <rect x="45" y="10" width="4" height="12" rx="2" fill="#9fb3c4"/><rect x="45" y="35" width="4" height="16" rx="2" fill="#9fb3c4"/>
-  <rect x="14" y="38" width="22" height="26" rx="2" fill="#fff" stroke="#d0dbe4"/><circle cx="25" cy="38" r="3.5" fill="#ef4444"/>
 </svg>`;
 
 const STAR = c => `<svg viewBox="0 0 24 24"><path d="M12 1l3.1 6.9 7.4.7-5.6 5 1.7 7.4L12 17.2 5.4 21l1.7-7.4-5.6-5 7.4-.7z" fill="${c}"/></svg>`;
