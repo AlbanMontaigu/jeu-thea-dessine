@@ -18,8 +18,6 @@ Pas d'échec : un doigt loin du trait ne fait rien ; frotter sans crayon fait gi
 | ●● | maison, glace, poisson, pomme, chat, étoile, champignon, parapluie, escargot, tasse, cerises, fraise, bonhomme de neige, gâteau (deux traits ou des coins) | moyenne | moyen | 60 % |
 | ●●● | fleur, voiture, papillon, bateau, fusée, arc-en-ciel, tortue, coccinelle, hibou, camion (trois traits ou plus) | plus fine | fin | 65 % |
 
-**Mode facile 🐣** (pour les parents, 2 tapes, gardé) : tolérance plus large, une tape sur la feuille fait repasser le trait tout seul, une tape sur une zone la remplit.
-
 Liens directs : `#d=coeur`, `#d=maison`… (premier dessin choisi, puis au hasard), `#n=2` (niveau).
 
 ## Fichiers

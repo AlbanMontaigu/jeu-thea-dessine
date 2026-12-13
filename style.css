@@ -20,11 +20,6 @@ body { display: grid; grid-template-rows: 12vmin 1fr; background: #fdf3e1;
   border: none; border-radius: 4vmin; background: rgba(255, 255, 255, .7); box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); cursor: pointer; opacity: .6; }
 .niveau span { width: 2vmin; height: 2vmin; border-radius: 50%; background: #e07a2f; }
 .niveau.on { opacity: 1; background: #fff; box-shadow: 0 0 0 .5vmin #e07a2f, 0 .5vmin 0 rgba(0, 0, 0, .12); }
-/* mode facile (pour les parents, 2 tapes) : discret tant qu'il est éteint */
-.easy-btn { width: 8vmin; height: 8vmin; border: none; border-radius: 50%; background: rgba(255, 255, 255, .7); font-size: 4.4vmin; line-height: 1;
-  box-shadow: 0 .5vmin 0 rgba(0, 0, 0, .12); opacity: .45; filter: grayscale(1); cursor: pointer; padding: 0; }
-.easy-btn.armed { opacity: .8; filter: none; }
-.easy-btn.on { opacity: 1; filter: none; box-shadow: 0 0 0 .5vmin #6ad35a, 0 .5vmin 0 rgba(0, 0, 0, .12); }
 
 /* ---------- L'atelier ----------
    paysage : feuille | boîte (2 colonnes de crayons) ; portrait : feuille, puis la boîte en bas (4 colonnes). */

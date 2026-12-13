@@ -135,7 +135,6 @@ const LEVELS = {
   3: { tol: 7.5, brush: 4.5, cover: .65 },
 };
 const SETTINGS = {
-  easyTol: 1.6,        // mode facile : tolérance × 1,6 (et une tape trace toute seule / remplit la zone)
   lookAhead: 28,       // le doigt peut avancer d'au plus 28 unités d'un coup (évite de sauter d'un bout à l'autre d'un rond)
   aideS: 8,            // s sans rien faire → le bouton d'aide 👆 bouge (l'aide ne vient jamais seule)
 };

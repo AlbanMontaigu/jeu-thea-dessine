@@ -5,10 +5,9 @@
 //    poussé dehors ne colorie QUE cette zone (pas de débordement, coups découpés) ; le crayon choisi sort de la boîte et suit
 //    le doigt pendant qu'on frotte, puis y retourne ; frotter chaque zone → elle se remplit
 //    de la couleur choisie ; une zone recoloriée change de couleur ; tout colorié → fête, un autre dessin arrive ;
-//  - mode facile (sur le premier dessin testé) : une tape trace le trait, une tape remplit la zone ;
 //  - pastilles de niveau (gardées) ; mise en page à toutes les tailles : bande, feuille, boîte ne se chevauchent pas,
 //    crayons ≥ 12 vmin, dans l'écran et dans la boîte, boutons dans la bande (👆 ≥ 12 vmin) ;
-//    l'ancienne galerie (dessine.frigo) est effacée au chargement ;
+//    l'ancienne galerie (dessine.frigo) et l'ancien mode facile (thea-dessine-facile) sont effacés au chargement ;
 //  - aide : rien ne vient seul, après 8 s seul le bouton 👆 bouge ; une tape dessus = doigt fantôme / boîte qui s'allume.
 // node tools/play-check.js [--only coeur,fleur] [--size 1280x800,...] [--layout] (mise en page seule)
 // Les parties se jouent à la première taille ; la mise en page à toutes. Dernière ligne : VERDICT: OK|FAIL.
@@ -61,9 +60,7 @@ const server = http.createServer((req, res) => {
     // --- parties (à la première taille seulement)
     if (si === 0 && !LAYOUT_ONLY) {
       const ids = ONLY.length ? ONLY : await page.evaluate(() => Object.keys(SHAPES));
-      for (const [k, id] of ids.entries()) {
-        const easy = k === 0;
-        await page.evaluate(e => Mode.set(e), false);
+      for (const id of ids) {
         if (!await go(`d=${id}`)) { fail(`${id} : le dessin n'arrive pas`); continue; }
         let s = await S(); if (s.shape !== id) { fail(`${id} : dessin ${s.shape} au lieu de ${id}`); continue; }
         const round = s.round;
@@ -111,28 +108,19 @@ const server = http.createServer((req, res) => {
         // frotter chaque zone avec un crayon différent
         const nReg = s.regions.length, cols = await page.evaluate(() => CRAYONS.map(c => c.id));
         for (let i = 0; i < nReg; i++) {
-          if (easy) { await page.evaluate(() => Mode.set(true)); }
           await tapCrayon((i + 1) % cols.length);
           if (i === 0 && nReg > 1) { // recolorier : d'abord une couleur, puis une autre
             await stroke(await zonePts(0)); await tapCrayon(5);
           }
-          if (easy) await tapScreen((await zonePts(i))[Math.floor((await zonePts(i)).length / 2)]);
-          else await stroke(await zonePts(i));
+          await stroke(await zonePts(i));
           const want = i === 0 && nReg > 1 ? cols[5] : cols[(i + 1) % cols.length];
           const ok = await waitFor(([i, want]) => game.phase === 'fete' || game.phase === 'trace' && game.round > 0 || (game.regions[i].filled && game.regions[i].colorNow === want), [i, want], 3000);
           s = await S();
           if (!ok || (s.phase === 'colorie' && s.regions[i].color !== want)) fail(`${id} : zone ${i} pas remplie de ${want} (${s.regions[i] && s.regions[i].count} points, couleur ${s.regions[i] && s.regions[i].color})`);
         }
-        if (easy) await page.evaluate(() => Mode.set(false));
         if (!await waitFor(r => game.round > r && game.phase === 'trace', round, 8000)) fail(`${id} : pas de fête / dessin suivant`);
         played++;
       }
-      // mode facile : une tape trace tout seul (vérifié sur le premier dessin, ci-dessus, pour le remplissage)
-      await page.evaluate(() => Mode.set(true));
-      await go('d=maison');
-      for (let t = 0; t < 2; t++) { await tapScreen((await scr([[50, 50]]))[0]); await waitFor(t => game.stroke > t || game.phase === 'colorie', t, 3000); }
-      if ((await S()).phase !== 'colorie') fail('mode facile : une tape ne trace pas le trait');
-      await page.evaluate(() => Mode.set(false));
       // niveaux
       await page.click('.niveau[data-n="3"]');
       if (!await waitFor(() => game.level === 3 && SHAPES[game.shape].level === 3 && localStorage.getItem('dessine.niveau') === '3', null, 3000)) fail('pastille de niveau 3 sans effet');
@@ -177,7 +165,7 @@ const server = http.createServer((req, res) => {
           cr.slice(i + 1).forEach(d => { if (inter(r, R(d))) out.push(`crayons ${c.dataset.c} ∩ ${d.dataset.c}`); }); });
         document.querySelectorAll('.tk-help').forEach(e => e.style.animation = 'none');   // dandinement du bouton d'aide : mesurer au repos
         const hb = document.querySelector('.bar .tk-help'); if (!hb || Math.min(R(hb).width, R(hb).height) < 12 * vmin - 1) out.push('bouton 👆 absent ou < 12 vmin');
-        const btns = [...document.querySelectorAll('.bar .tk-btn, .bar .niveau, #easy-btn')];
+        const btns = [...document.querySelectorAll('.bar .tk-btn, .bar .niveau')];
         btns.forEach((n, i) => { const r = R(n); if (!inside(r, bar)) out.push(`bouton ${n.className || n.id} hors de la bande`);
           btns.slice(i + 1).forEach(m => { if (inter(r, R(m))) out.push(`boutons ${n.className} ∩ ${m.className}`); }); });
         // le dessin et le crayon à papier restent sur la feuille
@@ -186,10 +174,11 @@ const server = http.createServer((req, res) => {
       });
       out.forEach(m => fail(`mise en page (${phase}) : ${m}`));
     }
-    // l'ancienne galerie des dessins finis est effacée au chargement
-    await page.evaluate(() => localStorage.setItem('dessine.frigo', '[]'));
+    // l'ancienne galerie des dessins finis et l'ancien mode facile sont effacés au chargement
+    await page.evaluate(() => { localStorage.setItem('dessine.frigo', '[]'); localStorage.setItem('thea-dessine-facile', '1'); });
     await page.reload(); await page.waitForFunction(() => typeof game !== 'undefined' && game.phase === 'trace', null, { timeout: 8000 }).catch(() => {});
     if (await page.evaluate(() => localStorage.getItem('dessine.frigo') !== null)) fail('dessine.frigo pas effacé au chargement');
+    if (await page.evaluate(() => localStorage.getItem('thea-dessine-facile') !== null)) fail('thea-dessine-facile pas effacé au chargement');
     errs.forEach(e => fail(`erreur JS : ${e}`));
     await page.close();
   }

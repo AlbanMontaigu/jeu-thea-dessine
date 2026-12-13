@@ -5,7 +5,6 @@
    2. Colorier : elle choisit un crayon dans la boîte, frotte une zone. Le coloriage reste DANS la zone où le doigt
       s'est posé (clipPath) : impossible de déborder. Assez frotté → la zone se remplit d'un coup, bien propre.
       Une zone déjà coloriée peut changer de couleur. Toutes coloriées → fête, un autre dessin arrive.
-   Mode facile (🐣, 2 tapes) : tolérance plus large, une tape trace le trait toute seule et remplit la zone.
    Pas d'échec : sans crayon choisi, la boîte gigote ; hors du dessin, rien.
    Pile (docs/FRAMEWORK.md § 2, 6) : GSAP (Draggable, timelines, delayedCall), Howler, canvas-confetti. */
 gsap.registerPlugin(Draggable);
@@ -24,7 +23,7 @@ const svgNode = (tag, attrs) => { const n = document.createElementNS(NS, tag); f
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* navigation privée : pas gardé */ } } };
 const fx = $('#fx'), feuilleEl = $('#feuille'), boiteEl = $('#boite'),
-  niveauxEl = $('.niveaux'), easyBtn = $('#easy-btn');
+  niveauxEl = $('.niveaux');
 
 /* ====== Portée d'un dessin (gsap.context, FRAMEWORK § 6.8) ====== */
 const Scope = {
@@ -68,18 +67,6 @@ function sound(n, every = 0) {
   try { if (!SND[n]) SND[n] = new Howl({ src: [`sounds/${n}.wav`], volume: .5 }); SND[n].play(); } catch (e) { /* sans son, tant pis */ }
 }
 
-/* ====== Mode facile (bouton 🐣 pour les parents, 2 tapes, gardé sur la tablette) ====== */
-const Mode = {
-  easy: store.get('thea-dessine-facile') === '1',
-  set(v) { this.easy = !!v; store.set('thea-dessine-facile', v ? '1' : '0'); easyBtn.classList.toggle('on', this.easy); },
-};
-let easyArmed = null;
-easyBtn.onclick = () => {
-  const disarm = () => { if (easyArmed) easyArmed.kill(); easyArmed = null; easyBtn.classList.remove('armed'); };
-  if (easyArmed) { disarm(); Mode.set(!Mode.easy); gsap.fromTo(easyBtn, { scale: .7 }, { scale: 1, duration: .3, ease: 'back.out(3)' }); return; }
-  easyBtn.classList.add('armed'); easyArmed = gsap.delayedCall(2, disarm);
-};
-
 /* ====== État ====== */
 const game = {
   phase: 'trace',   // trace | colorie | fete
@@ -87,7 +74,6 @@ const game = {
   shape: null,      // clé de SHAPES
   stroke: 0,        // trait en cours de repasse
   done: 0,          // indice du point atteint sur ce trait (PTS)
-  auto: false,      // mode facile : le crayon trace tout seul
   regions: [],      // [{ d, path2d, samples:[[x,y]], hit:Uint8Array, count, color, filled, g }]
   color: null,      // crayon choisi (id de CRAYONS)
   active: -1,       // zone qu'on est en train de frotter
@@ -98,7 +84,7 @@ const game = {
 const STEP = .5;    // les traits sont échantillonnés tous les 0,5 unité
 let PTS = [];       // points du trait en cours : [{x, y}]
 const L = () => LEVELS[game.level];
-const tol = () => L().tol * (Mode.easy ? SETTINGS.easyTol : 1);
+const tol = () => L().tol;
 const svgEl = () => $('svg', feuilleEl);   // le dessin (zones, détails, pointillés, traits) ; le crayon est dans svg.haut
 const pileEl = () => $('.pile', feuilleEl);
 // un rond du repère du dessin en élément HTML : boîte de 2h unités (h = rayon + trait), centrée sur left/top (1 unité = 1 % de la feuille)
@@ -127,7 +113,7 @@ function chooseShape() {
 function startRound() {
   Scope.reset(); clearHelp();
   game.round++; game.shape = chooseShape(); game.lastShape = game.shape;
-  game.stroke = 0; game.done = 0; game.auto = false; game.color = null; game.active = -1; game.refus = 0;
+  game.stroke = 0; game.done = 0; game.color = null; game.active = -1; game.refus = 0;
   const S = SHAPES[game.shape];
   // couches, de bas en haut : zones (fond blanc, coups de crayon découpés, remplissage) | détails | pointillés | traits repassés | repères | crayon
   // marques (rond vert, piste jaune) et doigt fantôme = éléments HTML animés par le navigateur, entre le dessin et le crayon (FRAMEWORK § 17)
@@ -189,22 +175,13 @@ function showProgress() {
 }
 // le doigt est en p (repère du dessin) : le crayon avance jusqu'au point du pointillé le plus proche, un peu plus loin seulement
 function follow(p) {
-  if (game.phase !== 'trace' || game.auto) return;
+  if (game.phase !== 'trace') return;
   const end = Math.min(PTS.length - 1, game.done + Math.round(SETTINGS.lookAhead / STEP));
   let best = -1, bd = Infinity;
   for (let i = game.done; i <= end; i++) { const d = Math.hypot(PTS[i].x - p.x, PTS[i].y - p.y); if (d < bd) { bd = d; best = i; } }
   if (bd > tol() || best <= game.done) return;
   game.done = best; showProgress(); sound('scratch', 260); armHelp();
   if (game.done >= PTS.length - 1 - Math.round(1.5 / STEP)) finishStroke();
-}
-// mode facile : une tape et le crayon repasse le trait tout seul
-function autoTrace() {
-  if (game.phase !== 'trace' || game.auto) return;
-  game.auto = true; clearHelp();
-  const o = { i: game.done };
-  Scope.run(() => gsap.to(o, { i: PTS.length - 1, duration: (PTS.length - game.done) * STEP / 70, ease: 'none',
-    onUpdate: () => { if (game.phase !== 'trace' || !game.auto) return; game.done = Math.round(o.i); showProgress(); sound('scratch', 260); }, // revert() rejoue onUpdate
-    onComplete: Scope.bind(() => { game.auto = false; finishStroke(); }) }));
 }
 function finishStroke() {
   game.done = PTS.length - 1; showProgress();
@@ -302,15 +279,6 @@ function fillRegion(i) {
   if (game.phase === 'colorie' && game.regions.every(z => z.filled)) finish();
   else armHelp();
 }
-// mode facile : une tape sur une zone la remplit
-function tapFill(p) {
-  if (game.phase !== 'colorie') return;
-  const i = regionAt(p); if (i < 0) return;
-  if (!game.color) return noColor();
-  if (game.regions[i].colorNow === game.color) return bump(game.regions[i].g);
-  touchDown(p); fillRegion(i);
-}
-
 /* ====== Le crayon de couleur dans la main : il quitte la boîte, sa pointe suit le doigt, toujours incliné pareil (il ne se secoue pas, Alban 29/11) ====== */
 const handEl = () => $('.crayon-main', feuilleEl);
 function handIn(p) {
@@ -328,11 +296,6 @@ function handOut() {
   const g = handEl(); if (g) gsap.to(g, { opacity: 0, duration: .2 });
   $$('.crayon.en-main', boiteEl).forEach(b => b.classList.remove('en-main'));
 }
-// mode facile : une tape = le crayon se pose sur la zone le temps qu'elle se remplisse, puis retourne dans la boîte
-function touchDown(p) {
-  handIn(p); if (handEl()) later(.45, handOut);
-}
-
 /* ====== Fête, puis un autre dessin ====== */
 function finish() {
   game.phase = 'fete'; clearHelp(); game.active = -1; handOut();
@@ -363,18 +326,16 @@ Draggable.create('#proxy', {
     const p = fingerOf(this);
     grab = game.phase === 'trace' ? grabOffset(p) : { x: 0, y: 0 };
     if (game.phase === 'trace') follow(tipOf(p));
-    else if (game.phase === 'colorie') { handIn(p); if (!Mode.easy) rubStart(p); }
+    else if (game.phase === 'colorie') { handIn(p); rubStart(p); }
   },
   onDrag() {
     const p = fingerOf(this);
-    if (game.phase === 'trace') follow(tipOf(p)); else if (game.phase === 'colorie') { handMove(p); if (game.active < 0 && Mode.easy) rubStart(p); rubMove(p); }
+    if (game.phase === 'trace') follow(tipOf(p)); else if (game.phase === 'colorie') { handMove(p); rubMove(p); }
   },
   onClick() {
-    const p = fingerOf(this);
-    if (game.phase === 'trace') { if (Mode.easy) autoTrace(); else if (game.done === 0) bump($('.crayon-papier', feuilleEl)); }
-    else if (game.phase === 'colorie' && Mode.easy) tapFill(p);
+    if (game.phase === 'trace' && game.done === 0) bump($('.crayon-papier', feuilleEl));
   },
-  // au lâcher, le crayon retourne dans la boîte ; une tape en mode facile le repose sur la zone (onClick vient après)
+  // au lâcher, le crayon retourne dans la boîte
   onRelease() { game.active = -1; grab = { x: 0, y: 0 }; if (game.phase === 'colorie') handOut(); gsap.set(this.target, { x: 0, y: 0 }); },
 });
 
@@ -467,7 +428,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 try { localStorage.removeItem('dessine.frigo') } catch (e) {} // ancienne galerie des dessins finis, retirée
-Mode.set(Mode.easy);
+try { localStorage.removeItem('thea-dessine-facile') } catch (e) {} // ancien mode facile 🐣, retiré
 if (window.TheaKit) { TheaKit.dock($('.bar .kit')); if (TheaKit.buildIn) TheaKit.buildIn($('.bar')); }
 window.addEventListener('hashchange', () => { readHash(); drawLevels(); startRound(); });
 readHash(); drawLevels();
